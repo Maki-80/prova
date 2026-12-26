@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>La tombola dell'orologio</title>
-<meta name="claude:search" content="Gioco di Capodanno per gruppi, da proiettare: una tombola con 120 numeri disposti su un grande orologio bianco su fondo rosso. Si estraggono i numeri, si verificano le cartelle rotonde, si assegnano punti alle squadre e capitano colpi di scena. Include cartelle in PDF, musica, brevi prove, quiz di calcio e musica per ragazzi e conto alla rovescia di mezzanotte. Simile a tombola, bingo, party game.">
+<meta name="claude:search" content="Gioco di Capodanno per gruppi, da proiettare: una tombola con 120 numeri disposti su un grande orologio bianco su fondo rosso. Si estraggono i numeri, si verificano le cartelle rotonde, si assegnano punti alle squadre e capitano colpi di scena. Include cartelle in PDF, musica, brevi prove, quiz di calcio, musica e Torino e conto alla rovescia di mezzanotte. Simile a tombola, bingo, party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito+Sans:wght@500;700;900&display=swap">
 <style>
@@ -10,7 +10,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--red);color:#fff;font:700 16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Titan One","Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
-h1{font-size:clamp(22px,2.3vw,34px)}h2{font-size:32px;margin-bottom:10px}
+h1{font-size:clamp(22px,2.3vw,34px)}h1 small{display:block;font:900 .62em/1.3 "Nunito Sans",sans-serif;color:var(--sun)}h2{font-size:32px;margin-bottom:10px}
 button,select,input{font:inherit;color:inherit;border-radius:12px;min-height:44px}
 button,select{cursor:pointer;border:0;background:var(--deep);padding:8px 14px}
 select option{background:#fff;color:var(--ink)}
@@ -60,8 +60,8 @@ dialog p{margin:0 0 14px;max-width:62ch}
 #beam{transition:transform 2.1s cubic-bezier(.15,.7,.2,1)}
 #mid{position:fixed;inset:0;background:var(--red);display:none;place-items:center;text-align:center;z-index:5;padding:20px}
 #mid.on{display:grid}#mid canvas{position:absolute;inset:0;width:100%;height:100%}
-#mid>div{position:relative}
-#cd{font:400 clamp(80px,24vw,400px)/1 "Titan One",sans-serif;color:var(--sun)}
+#mid>div{position:relative;padding-bottom:16vh}#mole{position:absolute;left:0;bottom:0;width:100%;height:46vh}
+#cd{font:400 clamp(80px,min(24vw,42vh),400px)/1 "Titan One",sans-serif;color:var(--sun)}
 #cdt{font-size:clamp(20px,3vw,44px)}
 #mid button{position:absolute;right:20px;top:20px;z-index:2}
 @media(max-width:960px){#app{grid-template-columns:minmax(0,1fr);gap:16px;padding:10px 16px 24px}#dial{width:100%;height:auto;max-width:620px;justify-self:center}#side{gap:18px}}
@@ -69,7 +69,7 @@ dialog p{margin:0 0 14px;max-width:62ch}
 @media(prefers-reduced-motion:reduce){#beam{transition:none}}
 </style></head><body>
 <div id="app">
-<header><h1>La tombola dell'orologio</h1>
+<header><h1>La tombola dell'orologio<small>Torino, Capodanno 2027</small></h1>
 <button id="bset">Squadre e cartelle</button><button id="brul">Regole</button>
 <select id="mus" aria-label="Musica di sottofondo"><option value="">Musica spenta</option><option value="swing">Swing</option><option value="disco">Disco</option><option value="samba">Samba</option><option value="susp">Suspense</option></select>
 <button id="bvoc" aria-pressed="true">Voce sì</button><button id="bfull">Schermo intero</button><button id="bmid">Mezzanotte</button></header>
@@ -77,7 +77,7 @@ dialog p{margin:0 0 14px;max-width:62ch}
 <div id="side"><div id="top"><div><p id="say" aria-live="polite"></p><p id="last"></p></div><button id="draw" class="go">Estrai</button></div>
 <div id="combos"></div><ol id="teams"></ol></div>
 </div>
-<div id="mid"><canvas id="fw"></canvas><button id="mclose">Chiudi</button><div><div id="cdt"></div><div id="cd"></div></div></div>
+<div id="mid"><canvas id="fw"></canvas><button id="mclose">Chiudi</button><svg id="mole" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#9b0f24" d="M0 300 120 210 210 260 340 170 450 250 560 190 700 260 830 160 950 240 1060 180 1200 270V420H0Z"/><g fill="#5c0614"><path d="M0 372h70v-26h80v20h90v-34h70v30h100v-22h70v32h370v-30h80v22h90v-34h70v24h90v-18h90v80H0Z"/><path transform="translate(455 0)" d="M505 420v-92h16v-26h158v26h16v92ZM530 302v-34h140v34ZM536 268C540 205 575 165 588 128h24C625 165 660 205 664 268ZM586 128v-22h28v22ZM590 104v-20h20v20ZM593 82 600 8 607 82Z"/></g><path transform="translate(455 0)" stroke="#9b0f24" stroke-width="3" fill="none" d="M568 266C572 210 588 165 595 130M632 266C628 210 612 165 605 130M600 266V130M530 285h140M521 330h158"/></svg><div><div id="cdt"></div><div id="cd"></div></div></div>
 <dialog id="dlg"></dialog>
 <script>
 {
@@ -114,7 +114,7 @@ const cardSvg=(c,mark)=>`<svg viewBox="-105 -105 210 210" role="img" aria-label=
 const NAMES=['I Cucù','Le Lancette','I Pendoli','Le Sveglie','I Ritardatari','Le Clessidre','I Minutini','I Nottambuli','Le Meridiane','I Campanari'];
 const TWIST=['doppio','doppio','solare','giostra','piccoli','mistero','raddoppio','ladro','fortuna'];
 // Ogni partita: 9 colpi di scena, 2 quiz per i ragazzi di 12-15 anni e 1 prova per tutti
-const events=()=>shuffle([...TWIST,'calcio','musica',['statue','schiena','melodia'][rnd(3)]]);
+const events=()=>shuffle([...TWIST,'calcio','musica',['statue','schiena','melodia','torino'][rnd(4)]]);
 const fresh=()=>({drawn:[],special:shuffle(starts(120).map(i=>i+1)).slice(0,12),ev:events(),won:{},turn:0,shift:0,dbl:false,myst:false,over:false});
 let S={teams:NAMES.slice(0,8).map(n=>({n,p:0})),deck:1,voice:true,mus:'swing',...fresh()};
 try{const o=JSON.parse(localStorage.getItem('orologio1'));if(o&&o.teams)S={...S,...o}}catch(e){}
@@ -164,7 +164,7 @@ const TUNES=[['Fra Martino',L('60 62 64 60 60 62 64 60 64 65 67:2 64 65 67:2 67:
 ['Per Elisa',L('76:.5 75:.5 76:.5 75:.5 76:.5 71:.5 74:.5 72:.5 69:1.5')],
 ['Marcia nuziale',L('60 65:.75 65:.25 65:2 60 67:.75 64:.25 65:2')]];
 const AULD=L('60 65:1.5 65:.5 65 69 67:1.5 65:.5 67 69 65:1.5 65:.5 69 72 74:3 74 72:1.5 69:.5 69 65 67:1.5 65:.5 67 69 65:1.5 62:.5 62 60 65:3');
-const WORDS=['Pinguino sui pattini','Babbo Natale nel camino','Gatto che vede un cetriolo','Portiere che para un rigore','Nonna che tira la sfoglia','Astronauta sulla Luna','Cameriere maldestro','Gelato che si scioglie','Dinosauro col raffreddore','Vigile nel traffico','Mamma che cerca le chiavi','Direttore d\u2019orchestra','Zombie in palestra','Papà che monta un mobile','Polpo che suona la batteria','Bagnino pauroso','Selfie sulla neve','Sirena dal parrucchiere'];
+const WORDS=['Pinguino sui pattini','Babbo Natale nel camino','Gatto che vede un cetriolo','Portiere che para un rigore','Nonna che tira la sfoglia','Astronauta sulla Luna','Cameriere maldestro','Gelato che si scioglie','Dinosauro col raffreddore','Vigile nel traffico','Mamma che cerca le chiavi','Direttore d\u2019orchestra','Zombie in palestra','Papà che monta un mobile','Polpo che suona la batteria','Bagnino pauroso','Selfie sulla neve','Sirena dal parrucchiere','La Mole Antonelliana','Bere da un toret','Mummia del Museo Egizio che si sveglia','Mangiare un gianduiotto di nascosto','Canottiere sul Po','Prendere al volo il tram','Tifosi al derby della Mole','Bagna cauda e poi un bacio'];
 /* Prima risposta = quella giusta. Fatti del 2026 verificati a dicembre 2026. */
 const QUIZ={calcio:[
 ['Chi ha vinto i Mondiali 2026?','Spagna','Argentina','Francia','Inghilterra'],
@@ -185,8 +185,18 @@ musica:[
 ['Di chi è l\u2019album \u201cAnche gli eroi muoiono\u201d?','Kid Yugi','Marracash','Tony Boy','Guè'],
 ['Chi canta con Geolier e Sfera Ebbasta in \u201c2 giorni di fila\u201d?','ANNA','Elodie','Emma','Annalisa'],
 ['Chi canta \u201cThe Fate of Ophelia\u201d?','Taylor Swift','Ariana Grande','Olivia Rodrigo','Billie Eilish'],
-['Quale artista italiano è il più ascoltato all\u2019estero su Spotify nel 2026?','Måneskin','Laura Pausini','Gabry Ponte','Andrea Bocelli']]};
-const qleft={calcio:shuffle([...QUIZ.calcio]),musica:shuffle([...QUIZ.musica])};
+['Quale artista italiano è il più ascoltato all\u2019estero su Spotify nel 2026?','Måneskin','Laura Pausini','Gabry Ponte','Andrea Bocelli']],
+torino:[
+['Quanto è alta, circa, la Mole Antonelliana?','167 metri','95 metri','120 metri','210 metri'],
+['Quale museo si trova dentro la Mole?','Museo del Cinema','Museo Egizio','Museo dell\u2019Automobile','Museo del Risorgimento'],
+['Quale di questi fiumi NON passa da Torino?','Tanaro','Po','Dora Riparia','Stura di Lanzo'],
+['In che anno Torino ha ospitato le Olimpiadi invernali?','2006','1998','2002','2010'],
+['Che cosa c\u2019è nel bicerin?','Caffè, cioccolato e crema di latte','Tè, limone e menta','Caffè, panna e pistacchio','Vino caldo e cannella'],
+['Che cos\u2019è un \u201ctoret\u201d?','Una fontanella verde','Un cioccolatino','Un tram storico','Un ponte sul Po'],
+['Quale frutta secca rende speciale il gianduiotto?','La nocciola','La mandorla','La noce','Il pistacchio'],
+['In quale museo di Torino si trovano le mummie?','Museo Egizio','Palazzo Madama','GAM','Museo del Cinema'],
+['Da quale anno Torino fu la prima capitale del Regno d\u2019Italia?','1861','1848','1871','1900']]};
+const qleft={calcio:shuffle([...QUIZ.calcio]),musica:shuffle([...QUIZ.musica]),torino:shuffle([...QUIZ.torino])};
 let wordsLeft=shuffle([...WORDS]),tunesLeft=shuffle([...TUNES]);
 
 /* ---- Disegno ---- */
@@ -234,27 +244,30 @@ async function one(n){audio();S.turn++;n=n||left()[rnd(left().length)];if(!n)ret
  S.drawn.push(n);$('now').textContent=n;play('ding');speak(String(n));
  const miss=COMBO.find(k=>!S.won[k.id]&&inPlay().some(c=>{const cd=card(c);return k.sets.some(s=>s.every(i=>S.drawn.includes(cd[i])&&cd[i]!==n))}));
  say(miss?`${n}! E qualcuno ha già “${miss.n}” ma dorme…`:`${n}!`);draw();
+ if(n===27){await wait(1000);await anno(n)}
  if(S.special.includes(n)&&S.ev.length){await wait(1300);await event(S.ev.shift(),n)}
  draw()}
 async function turn(){if(busy||$('dlg').open)return;audio();if(!style)style=S.mus;if(S.over)return newGame();lock(true);try{await one()}finally{lock(false)}}
 
 const box=(t,p,b='Avanti',x='')=>ask(`<h2>${t}</h2><p class="show">${p}</p>${x}<div class="row"><button class="go" data-v="1">${b}</button></div>`);
+async function anno(n){if(n!==27)return;const w=inPlay().filter(c=>card(c).includes(27));w.forEach(c=>S.teams[owner(c)].p+=5);draw();play('win');
+ await box('27, il numero dell\u2019anno!',w.length?'Benvenuto 2027: ogni cartella con il 27 regala 5 punti alla sua squadra.':'Benvenuto 2027! Peccato, nessuna cartella ha il 27.','Avanti',w.length?`<p>${w.map(c=>`Cartella ${c}, ${esc(S.teams[owner(c)].n)}`).join('<br>')}</p>`:'')}
 async function event(e,n){play('event');
  if(e==='doppio'){await box('Doppio rintocco','L\u2019orologio corre: arrivano subito altri due numeri.','Via!');await one();await wait(1500);await one()}
  if(e==='solare'){const o=S.drawn.filter(x=>x!==n);if(!o.length)return box('Ora solare','Si torna indietro di un numero, ma non ce ne sono. Salvi!');const x=o[rnd(o.length)];S.drawn=S.drawn.filter(y=>y!==x);draw();await box('Ora solare','Le lancette tornano indietro. Questo numero rientra nel sacchetto: chi l\u2019ha segnato toglie il segnalino.','Tolto',`<div class="huge">${x}</div>`)}
  if(e==='giostra'){S.shift=(S.shift+1)%S.teams.length;draw();await box('Giro di giostra','Ogni squadra passa tutte le sue cartelle, segnalini compresi, a quella indicata qui sotto.','Fatto',`<p>${S.teams.map((t,i)=>esc(t.n)+' → '+esc(S.teams[(i+1)%S.teams.length].n)).join('<br>')}</p>`)}
  if(e==='piccoli'){await box('Comandano i piccoli','Il più piccolo della sala viene al tabellone e sceglie il prossimo numero, quello che vuole. Corromperlo con i cioccolatini è permesso.','Scegli sul tabellone');
   $('dial').classList.add('choose');say('Tocca un numero libero sul tabellone.');const x=await new Promise(r=>chooser=r);chooser=null;$('dial').classList.remove('choose');S.turn++;S.drawn.push(x);$('now').textContent=x;play('ding');speak(String(x));say(`${x}, per ordine dei piccoli!`);draw();
-  if(S.special.includes(x)&&S.ev.length){await wait(1200);await event(S.ev.shift(),x)}}
+  await anno(x);if(S.special.includes(x)&&S.ev.length){await wait(1200);await event(S.ev.shift(),x)}}
  if(e==='mistero'){S.myst=true;await box('Numero misterioso','Il prossimo numero non verrà detto: dovrete calcolarlo.')}
  if(e==='raddoppio'){S.dbl=true;draw();await box('Tempo doppio','La prossima combinazione vale il doppio dei punti.')}
  if(e==='ladro'){const P=S.teams.map(t=>t.p),hi=P.indexOf(Math.max(...P)),lo=P.lastIndexOf(Math.min(...P));if(P[hi]===P[lo])await box('Ladro di minuti','Il ladro ruba 5 punti a chi è in testa, ma siete tutti pari. Torna a casa a mani vuote.');
   else{const k=Math.min(5,P[hi]);S.teams[hi].p-=k;S.teams[lo].p+=k;draw();await box('Ladro di minuti',`${esc(S.teams[lo].n)}, in fondo alla classifica, ruba ${k} punti a ${esc(S.teams[hi].n)}.`)}}
  if(e==='fortuna'){const w=inPlay().filter(c=>card(c).includes(n));w.forEach(c=>S.teams[owner(c)].p+=3);draw();await box('Numero fortunato',w.length?`Ogni cartella con il ${n} regala 3 punti alla sua squadra.`:`Nessuna cartella ha il ${n}. Peccato!`,'Avanti',w.length?`<p>${w.map(c=>`Cartella ${c}, ${esc(S.teams[owner(c)].n)}`).join('<br>')}</p>`:'')}
- if(e==='statue')await statue();if(e==='schiena')await schiena();if(e==='melodia')await melodia();if(e==='calcio'||e==='musica')await quiz(e)}
+ if(e==='statue')await statue();if(e==='schiena')await schiena();if(e==='melodia')await melodia();if(['calcio','musica','torino'].includes(e))await quiz(e)}
 
-async function quiz(k){const T=k==='calcio'?'Quiz calcio':'Quiz musica';
- await box(T,'Tocca ai ragazzi dai 12 ai 15 anni: uno per squadra davanti allo schermo. Tre domande. Al \u201cvia\u201d alzate da 1 a 4 dita, tutti insieme. Ogni risposta giusta vale 5 punti. Gli adulti possono solo soffrire in silenzio.','Pronti');
+async function quiz(k){const T='Quiz '+(k==='torino'?'Torino':k),chi=k==='torino'?'Giocano tutti: ogni squadra si consulta sottovoce, grandi e piccoli.':'Tocca ai ragazzi dai 12 ai 15 anni: uno per squadra davanti allo schermo. Gli adulti possono solo soffrire in silenzio.';
+ await box(T,chi+' Tre domande. Al \u201cvia\u201d alzate da 1 a 4 dita, tutti insieme. Ogni risposta giusta vale 5 punti.','Pronti');
  for(let i=1;i<=3;i++){if(!qleft[k].length)qleft[k]=shuffle([...QUIZ[k]]);const[q,...a]=qleft[k].pop(),o=shuffle([...a]),got=new Set();
   await ask(`<h2>${T}, domanda ${i} di 3</h2><p class="show">${q}</p><ol class="opts" id="op">${o.map(x=>`<li>${x}</li>`).join('')}</ol><div class="row" id="qb"><button class="go" id="rv">Svela la risposta</button></div>`,()=>{$('rv').onclick=()=>{$('op').children[o.indexOf(a[0])].className='yes';play('ding');
    $('qb').innerHTML=`<p>Tocca le squadre che hanno indovinato:</p><div class="pick" id="qt">${S.teams.map((t,j)=>`<button data-j="${j}" aria-pressed="false">${esc(t.n)}</button>`).join('')}</div><button class="go" data-v="1">${i<3?'Prossima domanda':'Fine del quiz'}</button>`;
@@ -318,7 +331,7 @@ async function setup(){const started=S.drawn.length>0;let show=1;
   $('sw').onclick=()=>{show=3-show;$('sw').textContent=`Mostra mazzo ${3-show}`;cs()};
   const get=k=>async()=>{if(!downloads){$('pm').textContent='Qui il download non è disponibile: apri la pagina su claude.ai con il tuo account, oppure fotografa le cartelle qui sotto.';return}try{await downloads.save({filename:`cartelle-mazzo-${k}.pdf`,data:pdf(k)});$('pm').textContent=`Mazzo ${k} pronto da stampare.`}catch(e){$('pm').textContent='Download non completato. Riprova, oppure fotografa le cartelle qui sotto.'}};
   $('p1').onclick=get(1);$('p2').onclick=get(2)})}
-const rules=()=>ask(`<h2>Come si gioca</h2><p>I numeri sono 120, dieci per ogni ora: dall'1 al 10 stanno all'una, dall'11 al 20 alle due, fino alle dodici. La tua cartella è un orologio con un numero per ogni ora. Copri con un segnalino quelli che escono.</p><p>La lancetta dice prima l'ora, poi esce il numero. Appena completi una figura urla il suo nome: la prima cartella che la chiama prende i punti per la squadra. Le figure valgono anche ruotate.</p><div class="rules">${COMBO.map(k=>`<div>${mini(k.ex)}<span><b>${k.n}, ${k.p}</b><br>${k.d}</span></div>`).join('')}<div>${mini([])}<span><b>Il ritardatario, 15</b><br>Alla fine, la cartella con meno numeri</span></div></div><p>Dodici numeri tratteggiati nascondono un colpo di scena: nove cambiano la partita, due sono quiz di calcio e musica per i ragazzi di 12-15 anni, una è una prova per tutti. Chi conduce tocca la figura per controllare la cartella. La barra spaziatrice estrae.</p><button class="go" data-v="1">Capito</button>`);
+const rules=()=>ask(`<h2>Come si gioca</h2><p>I numeri sono 120, dieci per ogni ora: dall'1 al 10 stanno all'una, dall'11 al 20 alle due, fino alle dodici. La tua cartella è un orologio con un numero per ogni ora. Copri con un segnalino quelli che escono.</p><p>La lancetta dice prima l'ora, poi esce il numero. Appena completi una figura urla il suo nome: la prima cartella che la chiama prende i punti per la squadra. Le figure valgono anche ruotate.</p><div class="rules">${COMBO.map(k=>`<div>${mini(k.ex)}<span><b>${k.n}, ${k.p}</b><br>${k.d}</span></div>`).join('')}<div>${mini([])}<span><b>Il ritardatario, 15</b><br>Alla fine, la cartella con meno numeri</span></div></div><p>Dodici numeri tratteggiati nascondono un colpo di scena: nove cambiano la partita, due sono quiz di calcio e musica per i ragazzi di 12-15 anni, una è una prova per tutti. Il 27 è il numero dell'anno: 5 punti a ogni cartella che ce l'ha. Chi conduce tocca la figura per controllare la cartella. La barra spaziatrice estrae.</p><button class="go" data-v="1">Capito</button>`);
 
 /* ---- Mezzanotte ---- */
 let target=0,shown=-1,done=false,sparks=[],fwOn=false,auto=0;
