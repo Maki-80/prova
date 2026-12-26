@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>La tombola dell'orologio</title>
+<meta name="claude:search" content="Gioco di Capodanno per gruppi, da proiettare: una tombola con 120 numeri disposti su un grande orologio bianco su fondo rosso. Si estraggono i numeri, si verificano le cartelle rotonde, si assegnano punti alle squadre e capitano colpi di scena. Include cartelle in PDF, musica, brevi prove, quiz di calcio e musica per ragazzi e conto alla rovescia di mezzanotte. Simile a tombola, bingo, party game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito+Sans:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--red:#b5122b;--deep:#820a1d;--ink:#2a0a10;--paper:#fffaf5;--sun:#ffd338;--pink:#ffc9cf}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:#fff;font:700 16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Titan One","Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(22px,2.3vw,34px)}h2{font-size:32px;margin-bottom:10px}
+button,select,input{font:inherit;color:inherit;border-radius:12px;min-height:44px}
+button,select{cursor:pointer;border:0;background:var(--deep);padding:8px 14px}
+select option{background:#fff;color:var(--ink)}
+input{border:2px solid #d9b9bd;background:#fff;color:var(--ink);padding:6px 10px;width:100%;font-size:16px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.go{background:var(--sun);color:var(--ink);font-weight:900}
+#app{min-height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 24px;padding:10px 20px 16px}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:10px}
+header h1{margin-right:auto}
+#dial{height:calc(100vh - 92px);max-width:58vw;aspect-ratio:1;align-self:center;display:block}
+#side{display:flex;flex-direction:column;gap:14px;justify-content:space-between}
+#top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+#draw{font:400 clamp(26px,2.6vw,42px)/1 "Titan One","Arial Black",sans-serif;padding:20px 28px;border-radius:20px;box-shadow:0 6px 0 #c79a00}
+#draw:active{transform:translateY(4px);box-shadow:0 2px 0 #c79a00}
+#say{font-size:clamp(17px,1.5vw,24px);line-height:1.25;min-height:2.5em;margin:0}
+#last{font-size:15px;color:var(--pink);margin:4px 0 0}
+#combos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#combos button{background:var(--paper);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px;line-height:1.1;font-size:clamp(14px,1.05vw,18px);border-radius:16px}
+#combos svg{width:clamp(44px,4.4vw,76px)}
+#combos .won{background:var(--deep);color:#fff}
+#combos small{font-size:14px;font-weight:700}
+#teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin:0;padding:0;list-style:none}
+#teams li{display:grid;grid-template-columns:minmax(0,1fr) auto 36px 36px;align-items:center;gap:4px;border-top:2px solid var(--deep);font-size:clamp(16px,1.25vw,21px);padding:2px 0}
+#teams b{font:400 1.4em/1 "Titan One",sans-serif;min-width:2.2em;text-align:right;padding-right:6px}
+#teams button{min-height:40px;padding:0;background:none;color:var(--pink);font-size:22px}
+#teams .lead{color:var(--sun)}
+#teams span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog{border:0;border-radius:28px;padding:clamp(20px,3vw,40px);background:var(--paper);color:var(--ink);width:min(860px,94vw);max-height:92vh;overflow:auto;font-size:18px}
+dialog::backdrop{background:#4d0310d9}
+dialog button{color:#fff;font-weight:900}dialog .go{color:var(--ink)}
+dialog p{margin:0 0 14px;max-width:62ch}
+.show{font-size:clamp(22px,2.4vw,32px);line-height:1.3}
+.huge{font:400 clamp(54px,9vw,120px)/1.05 "Titan One",sans-serif;text-align:center;margin:18px 0;color:var(--red);overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:20px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.check{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.opts{list-style:none;counter-reset:o;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.opts li{counter-increment:o;background:#ffe3e6;border-radius:16px;padding:14px 18px;font-size:clamp(20px,2vw,28px);line-height:1.2}
+.opts li::before{content:counter(o);font-family:"Titan One",sans-serif;color:var(--red);margin-right:14px}
+.opts .yes{background:var(--sun)}#qb .pick{width:100%}[aria-pressed=true][data-j]{background:var(--sun);color:var(--ink)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 24px;margin:16px 0}
+.rules div{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;line-height:1.25;font-weight:500}
+.n{cursor:default}.choose .n:not(.on){cursor:pointer}.choose .n:not(.on) circle{fill:var(--sun)}
+#beam{transition:transform 2.1s cubic-bezier(.15,.7,.2,1)}
+#mid{position:fixed;inset:0;background:var(--red);display:none;place-items:center;text-align:center;z-index:5;padding:20px}
+#mid.on{display:grid}#mid canvas{position:absolute;inset:0;width:100%;height:100%}
+#mid>div{position:relative}
+#cd{font:400 clamp(80px,24vw,400px)/1 "Titan One",sans-serif;color:var(--sun)}
+#cdt{font-size:clamp(20px,3vw,44px)}
+#mid button{position:absolute;right:20px;top:20px;z-index:2}
+@media(max-width:960px){#app{grid-template-columns:minmax(0,1fr);gap:16px;padding:10px 16px 24px}#dial{width:100%;height:auto;max-width:620px;justify-self:center}#side{gap:18px}}
+@media(max-width:560px){#combos{grid-template-columns:repeat(2,minmax(0,1fr))}#teams{grid-template-columns:1fr}.check{grid-template-columns:1fr}#top{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#beam{transition:none}}
+</style></head><body>
+<div id="app">
+<header><h1>La tombola dell'orologio</h1>
+<button id="bset">Squadre e cartelle</button><button id="brul">Regole</button>
+<select id="mus" aria-label="Musica di sottofondo"><option value="">Musica spenta</option><option value="swing">Swing</option><option value="disco">Disco</option><option value="samba">Samba</option><option value="susp">Suspense</option></select>
+<button id="bvoc" aria-pressed="true">Voce sì</button><button id="bfull">Schermo intero</button><button id="bmid">Mezzanotte</button></header>
+<svg id="dial" viewBox="-500 -500 1000 1000" role="img" aria-label="Tabellone a orologio con i numeri da 1 a 120"></svg>
+<div id="side"><div id="top"><div><p id="say" aria-live="polite"></p><p id="last"></p></div><button id="draw" class="go">Estrai</button></div>
+<div id="combos"></div><ol id="teams"></ol></div>
+</div>
+<div id="mid"><canvas id="fw"></canvas><button id="mclose">Chiudi</button><div><div id="cdt"></div><div id="cd"></div></div></div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),rnd=n=>Math.floor(Math.random()*n),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const hourOf=n=>Math.floor((n-1)/10); // 0 = ore 1 ... 11 = ore 12
+const pos=(h,r,off=0)=>{const a=((h+1)*30+off)*Math.PI/180;return[Math.sin(a)*r,-(Math.cos(a)*r)]};
+const seq=(start,step,len)=>Array.from({length:len},(_,k)=>(start+k*step)%12);
+const starts=n=>Array.from({length:n},(_,i)=>i);
+
+/* ---- Combinazioni: ore come indici 0-11 ---- */
+const COMBO=[
+ {id:'tic',n:'Tic tac',p:5,d:'Due ore opposte, come 3 e 9',ex:[2,8],sets:starts(6).map(i=>[i,i+6])},
+ {id:'quarto',n:"Quarto d'ora",p:10,d:'Tre ore di fila',ex:[11,0,1],sets:starts(12).map(i=>seq(i,1,3))},
+ {id:'quad',n:'Quadrante',p:15,d:'Quattro ore a croce, come 12, 3, 6 e 9',ex:[2,5,8,11],sets:starts(3).map(i=>seq(i,3,4))},
+ {id:'mezza',n:"Mezz'ora",p:20,d:'Sei ore di fila',ex:[0,1,2,3,4,5],sets:starts(12).map(i=>seq(i,1,6))},
+ {id:'stella',n:'Stella',p:25,d:'Tutte le ore pari, o tutte le dispari',ex:[1,3,5,7,9,11],sets:starts(2).map(i=>seq(i,2,6))},
+ {id:'quasi',n:'Quasi mezzanotte',p:30,d:'Undici ore su dodici',ex:seq(0,1,11),sets:starts(12).map(i=>seq(i,1,11))},
+ {id:'full',n:'Mezzanotte!',p:50,d:'Tutte e dodici le ore',ex:seq(0,1,12),sets:[seq(0,1,12)]}];
+const mini=ex=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="#fff" stroke="#b5122b" stroke-width="4"/>${starts(12).map(h=>{const[x,y]=pos(h,35);return`<circle cx="${x}" cy="${y}" r="${ex.includes(h)?8:3}" fill="${ex.includes(h)?'#b5122b':'#d9b9bd'}"/>`}).join('')}</svg>`;
+
+/* ---- Cartelle: il numero di cartella determina sempre gli stessi 12 numeri ---- */
+function card(c){let s=c*7919+2027;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};r();
+ return starts(12).map(h=>h*10+1+Math.floor(r()*10))}
+const base=d=>d===2?100:0;
+const inPlay=()=>starts(S.teams.length*4).map(i=>base(S.deck)+i+1);
+const owner=c=>(Math.floor((c-base(S.deck)-1)/4)+S.shift)%S.teams.length;
+const hits=c=>card(c).map(n=>S.drawn.includes(n));
+const has=(c,k)=>{const h=hits(c);return k.sets.some(s=>s.every(i=>h[i]))};
+const cardSvg=(c,mark)=>`<svg viewBox="-105 -105 210 210" role="img" aria-label="Cartella ${c}"><circle r="102" fill="#fff" stroke="#b5122b" stroke-width="4"/>${card(c).map((n,h)=>{const[x,y]=pos(h,78),[a,b]=pos(h,100,15),[e,f]=pos(h,42,15),on=mark&&S.drawn.includes(n);return`<path d="M${e} ${f}L${a} ${b}" stroke="#e6c5c9"/><circle cx="${x}" cy="${y}" r="17" fill="${on?'#ffd338':'none'}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="900" fill="#2a0a10">${n}</text>`}).join('')}<circle r="42" fill="#b5122b"/><text y="-12" text-anchor="middle" font-size="11" fill="#fff">Cartella</text><text y="20" text-anchor="middle" font-size="32" font-weight="900" fill="#fff">${c}</text></svg>`;
+
+/* ---- Stato ---- */
+const NAMES=['I Cucù','Le Lancette','I Pendoli','Le Sveglie','I Ritardatari','Le Clessidre','I Minutini','I Nottambuli','Le Meridiane','I Campanari'];
+const TWIST=['doppio','doppio','solare','giostra','piccoli','mistero','raddoppio','ladro','fortuna'];
+// Ogni partita: 9 colpi di scena, 2 quiz per i ragazzi di 12-15 anni e 1 prova per tutti
+const events=()=>shuffle([...TWIST,'calcio','musica',['statue','schiena','melodia'][rnd(3)]]);
+const fresh=()=>({drawn:[],special:shuffle(starts(120).map(i=>i+1)).slice(0,12),ev:events(),won:{},turn:0,shift:0,dbl:false,myst:false,over:false});
+let S={teams:NAMES.slice(0,8).map(n=>({n,p:0})),deck:1,voice:true,mus:'swing',...fresh()};
+try{const o=JSON.parse(localStorage.getItem('orologio1'));if(o&&o.teams)S={...S,...o}}catch(e){}
+const save=()=>{try{localStorage.setItem('orologio1',JSON.stringify(S))}catch(e){}};
+let busy=false,chooser=null;
+
+/* ---- Audio, tutto generato nella pagina ---- */
+let ac,master,bus,noise;
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
+ master=ac.createGain();master.gain.value=.8;const cp=ac.createDynamicsCompressor();master.connect(cp);cp.connect(ac.destination);
+ bus=ac.createGain();bus.gain.value=.4;bus.connect(master);
+ noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ if(ac.state==='suspended')ac.resume().catch(()=>{});return true}
+const hz=m=>440*2**((m-69)/12);
+function tone(m,t,d,v=.2,type='triangle',out=master){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=hz(m);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05);return o}
+function hiss(t,d,v,f,out=bus){const s=ac.createBufferSource(),g=ac.createGain(),q=ac.createBiquadFilter();s.buffer=noise;q.type='highpass';q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q);q.connect(g);g.connect(out);s.start(t);s.stop(t+d)}
+function kick(t,v=.8){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.3)}
+const bell=t=>[[45,.5,4],[57,.3,3],[60,.2,2.5],[64,.15,2],[69,.12,1.5]].forEach(([m,v,d])=>tone(m,t,d,v,'sine'));
+const fx={tick:()=>tone(96,ac.currentTime,.04,.12,'square'),
+ ding(){[76,83].forEach((m,i)=>tone(m,ac.currentTime+i*.09,.7,.3))},
+ event(){[67,63,67,63,72].forEach((m,i)=>tone(m,ac.currentTime+i*.14,.35,.3,'square'))},
+ win(){[60,64,67,72,67,72].forEach((m,i)=>{tone(m,ac.currentTime+i*.13,.5,.25,'sawtooth');tone(m+4,ac.currentTime+i*.13,.4,.1)})},
+ no(){[55,54,53,48].forEach((m,i)=>tone(m,ac.currentTime+i*.22,.3,.2,'sawtooth'))}};
+const play=n=>{if(audio())fx[n]()};
+const STY={swing:{b:132,ch:[[48,52,55,57],[45,48,52,55],[50,53,57,60],[43,47,50,53]],sw:.33},disco:{b:120,ch:[[45,48,52,55],[41,45,48,52],[48,52,55,59],[43,47,50,53]],sw:0},samba:{b:104,ch:[[48,52,55,59],[50,53,57,60],[43,47,50,53],[48,52,55,57]],sw:0},susp:{b:84,ch:[[45,48,52,56],[45,48,53,57],[44,47,50,53],[45,48,52,57]],sw:0}};
+let stepN=0,nextT=0,style='',hold=false;
+function step(k,i,t){const s=STY[k],c=s.ch[(i>>4)%4],q=i%16,b=60/s.b/4,mel=[0,2,3,1,2,0,3,2];
+ if(k==='swing'){if(q%4===0){tone([c[0],c[1],c[2],c[3]][q/4]-12,t,.35,.55,'triangle',bus);hiss(t,.06,.15,7000)}if(q%8===6)hiss(t,.05,.12,7000);if(q%8===4)hiss(t,.09,.22,2500);if([2,6,11].includes(q))c.forEach(m=>tone(m+12,t,.18,.13,'square',bus));if((i*7)%5<2&&q%2===0)tone(c[mel[(i>>1)%8]]+24,t,.22,.2,'triangle',bus)}
+ if(k==='disco'){if(q%4===0)kick(t);if(q%4===2)hiss(t,.07,.22,8000);if(q%8===4)hiss(t,.14,.4,1800);if(q%2===0)tone(c[0]-12+(q%4===2?12:0),t,.16,.32,'sawtooth',bus);if([3,6,11,14].includes(q))c.forEach(m=>tone(m+12,t,.14,.09,'sawtooth',bus))}
+ if(k==='samba'){hiss(t,.04,q%4===0?.2:.09,8000);if([0,6,8,14].includes(q))kick(t,.55);if([0,3,6,10,12].includes(q))tone(88,t,.05,.18,'square',bus);if([0,3,6,8,11,14].includes(q))c.forEach(m=>tone(m+12,t,.2,.12,'triangle',bus));if(q%8===0)tone(c[q?2:0]-12,t,.4,.5,'triangle',bus)}
+ if(k==='susp'){if(q%4===0)tone(c[0]-12,t,.5,.5,'triangle',bus);if(q%2===0)tone(c[(q/2)%4]+24,t,.3,.14,'sine',bus);if(q%8===4)hiss(t,.03,.25,5000)}
+ return b*(s.sw&&i%4<2?1+s.sw:s.sw?1-s.sw:1)}
+setInterval(()=>{if(!ac||ac.state!=='running'||hold||!style)return;const now=ac.currentTime;if(nextT<now-.2)nextT=now+.05;while(nextT<now+.25)nextT+=step(style,stepN++,nextT)},60);
+const duck=v=>{if(ac)bus.gain.setTargetAtTime(v,ac.currentTime,.1)};
+function tune(notes,bpm=120,v=.35){if(!audio())return 0;let t=ac.currentTime+.1;for(const[m,b]of notes){const d=b*60/bpm;if(m){tone(m,t,d*1.1,v);tone(m-12,t,d,v*.4,'sine')}t+=d}return(t-ac.currentTime)*1000}
+function speak(x){if(!S.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='it-IT';u.rate=.95;duck(.12);u.onend=u.onerror=()=>duck(.4);setTimeout(()=>duck(.4),4000);speechSynthesis.speak(u)}catch(e){}}
+
+/* ---- Melodie di pubblico dominio e parole ---- */
+const L=(s,b=1)=>s.split(' ').map(x=>{const[m,d]=x.split(':');return[+m,d?+d:b]});
+const TUNES=[['Fra Martino',L('60 62 64 60 60 62 64 60 64 65 67:2 64 65 67:2 67:.5 69:.5 67:.5 65:.5 64 60 67:.5 69:.5 67:.5 65:.5 64 60 60 55 60:2')],
+['Jingle Bells',L('64 64 64:2 64 64 64:2 64 67 60:1.5 62:.5 64:4 65 65 65:1.5 65:.5 65 64 64 64:.5 64:.5 64 62 62 64 62:2 67:2')],
+['Inno alla gioia',L('64 64 65 67 67 65 64 62 60 60 62 64 64:1.5 62:.5 62:2')],
+['Tanti auguri a te',L('55:.75 55:.25 57 55 60 59:2 55:.75 55:.25 57 55 62 60:2 55:.75 55:.25 67 64 60 59 57:2 65:.75 65:.25 64 60 62 60:2')],
+['Brilla brilla la stellina',L('60 60 67 67 69 69 67:2 65 65 64 64 62 62 60:2')],
+['La cucaracha',L('60:.5 60:.5 60:.5 65:1.5 69 60:.5 60:.5 60:.5 65:1.5 69:2 65 65:.5 64:.5 64:.5 62:.5 62:.5 60:2')],
+['Nella vecchia fattoria',L('67 67 67 62 64 64 62:2 71 71 69 69 67:3')],
+['Per Elisa',L('76:.5 75:.5 76:.5 75:.5 76:.5 71:.5 74:.5 72:.5 69:1.5')],
+['Marcia nuziale',L('60 65:.75 65:.25 65:2 60 67:.75 64:.25 65:2')]];
+const AULD=L('60 65:1.5 65:.5 65 69 67:1.5 65:.5 67 69 65:1.5 65:.5 69 72 74:3 74 72:1.5 69:.5 69 65 67:1.5 65:.5 67 69 65:1.5 62:.5 62 60 65:3');
+const WORDS=['Pinguino sui pattini','Babbo Natale nel camino','Gatto che vede un cetriolo','Portiere che para un rigore','Nonna che tira la sfoglia','Astronauta sulla Luna','Cameriere maldestro','Gelato che si scioglie','Dinosauro col raffreddore','Vigile nel traffico','Mamma che cerca le chiavi','Direttore d\u2019orchestra','Zombie in palestra','Papà che monta un mobile','Polpo che suona la batteria','Bagnino pauroso','Selfie sulla neve','Sirena dal parrucchiere'];
+/* Prima risposta = quella giusta. Fatti del 2026 verificati a dicembre 2026. */
+const QUIZ={calcio:[
+['Chi ha vinto i Mondiali 2026?','Spagna','Argentina','Francia','Inghilterra'],
+['Chi ha segnato il gol decisivo nella finale dei Mondiali 2026?','Ferran Torres','Lamine Yamal','Lionel Messi','Kylian Mbappé'],
+['Chi è stato il capocannoniere dei Mondiali 2026, con 10 gol?','Kylian Mbappé','Lionel Messi','Erling Haaland','Harry Kane'],
+['Chi ha vinto il Pallone d\u2019Oro maschile 2026?','Harry Kane','Kylian Mbappé','Lamine Yamal','Ousmane Dembélé'],
+['Chi ha vinto lo scudetto 2025-2026?','Inter','Napoli','Milan','Juventus'],
+['Chi allenava l\u2019Inter dello scudetto 2026?','Cristian Chivu','Simone Inzaghi','Antonio Conte','Massimiliano Allegri'],
+['Chi ha perso ai rigori la finale di Champions League 2026 contro il PSG?','Arsenal','Bayern Monaco','Barcellona','Inter'],
+['In quale città si è giocata la finale di Champions League 2026?','Budapest','Monaco di Baviera','Londra','Madrid'],
+['In quale squadra di club giocava Harry Kane quando ha vinto il Pallone d\u2019Oro?','Bayern Monaco','Tottenham','Real Madrid','Manchester City']],
+musica:[
+['Chi è l\u2019artista più ascoltato in Italia su Spotify nel 2026?','Geolier','Sfera Ebbasta','Shiva','Kid Yugi'],
+['Qual è la canzone più ascoltata in Italia su Spotify nel 2026?','Ossessione, Samurai Jay','Canzone d\u2019amore, Geolier','Davverodavvero, Artie 5ive','DtMF, Bad Bunny'],
+['Chi è l\u2019artista più ascoltato al mondo su Spotify nel 2026?','Bad Bunny','Taylor Swift','Drake','The Weeknd'],
+['Chi ha vinto Sanremo 2026?','Sal Da Vinci','Sayf','Arisa','Fedez e Marco Masini'],
+['Quale Paese ha vinto l\u2019Eurovision 2026?','Bulgaria','Italia','Romania','Australia'],
+['Di chi è l\u2019album \u201cAnche gli eroi muoiono\u201d?','Kid Yugi','Marracash','Tony Boy','Guè'],
+['Chi canta con Geolier e Sfera Ebbasta in \u201c2 giorni di fila\u201d?','ANNA','Elodie','Emma','Annalisa'],
+['Chi canta \u201cThe Fate of Ophelia\u201d?','Taylor Swift','Ariana Grande','Olivia Rodrigo','Billie Eilish'],
+['Quale artista italiano è il più ascoltato all\u2019estero su Spotify nel 2026?','Måneskin','Laura Pausini','Gabry Ponte','Andrea Bocelli']]};
+const qleft={calcio:shuffle([...QUIZ.calcio]),musica:shuffle([...QUIZ.musica])};
+let wordsLeft=shuffle([...WORDS]),tunesLeft=shuffle([...TUNES]);
+
+/* ---- Disegno ---- */
+function buildDial(){let s='<circle r="496" fill="#820a1d"/><circle r="486" fill="#fffaf5"/>';
+ const[a,b]=pos(11,484,-15),[c,d]=pos(11,484,15);
+ s+=`<g id="beam"><path d="M0 0L${a} ${b}A484 484 0 0 1 ${c} ${d}Z" fill="#ffd338"/></g>`;
+ for(let h=0;h<12;h++){const[x,y]=pos(h,484,15),[p,q]=pos(h,118,15);s+=`<path d="M${p} ${q}L${x} ${y}" stroke="#e6c5c9" stroke-width="3"/>`;
+  const[u,v]=pos(h,151);s+=`<text x="${u}" y="${v+13}" text-anchor="middle" font-family="Titan One" font-size="37" fill="#b5122b">${h+1}</text>`;
+  let n=h*10+1;[[214,1],[284,2],[361,3],[442,4]].forEach(([r,k])=>{for(let i=0;i<k;i++){const[x,y]=pos(h,r,(i-(k-1)/2)*(k===4?7.2:k===3?9:12.5));s+=`<g class="n" id="n${n}" data-n="${n}"><circle cx="${x}" cy="${y}" r="26"/><text x="${x}" y="${y+10}" text-anchor="middle" font-weight="900" font-size="${n>99?25:28}">${n}</text></g>`;n++}})}
+ s+='<circle r="116" fill="#b5122b"/><text id="now" y="42" text-anchor="middle" font-family="Titan One" font-size="118" fill="#fff"></text>';
+ $('dial').innerHTML=s}
+let angle=0;
+function draw(){for(let n=1;n<=120;n++){const g=$('n'+n),on=S.drawn.includes(n),sp=S.special.includes(n);g.classList.toggle('on',on);
+  const[c,t]=g.children;c.setAttribute('fill',on?'#b5122b':'transparent');c.setAttribute('stroke',sp?(on?'#ffd338':'#b5122b'):'none');c.setAttribute('stroke-width',sp?4:0);c.setAttribute('stroke-dasharray',sp&&!on?'7 5':'none');t.setAttribute('fill',on?'#fff':'#2a0a10')}
+ $('last').textContent=S.drawn.length?`${S.drawn.length} estratti su 120. Ultimi: ${S.drawn.slice(-6,-1).reverse().join(', ')||'nessuno'}`:'I numeri tratteggiati nascondono un colpo di scena.';
+ $('combos').innerHTML=COMBO.map((k,i)=>{const w=S.won[k.id];return`<button data-k="${i}" class="${w?'won':''}" title="${k.d}">${mini(k.ex)}<span>${k.n}</span><small>${w?w.t.map(x=>esc(S.teams[x].n)).join(', '):k.p*(S.dbl?2:1)+' punti'}</small></button>`}).join('')+`<button id="late" title="La cartella più indietro alla fine">${mini([])}<span>Il ritardatario</span><small>${S.won.late?esc(S.teams[S.won.late.t[0]].n):'15 punti, a fine gara'}</small></button>`;
+ $('late').className=S.won.late?'won':'';
+ const top=Math.max(...S.teams.map(t=>t.p));
+ $('teams').innerHTML=S.teams.map((t,i)=>`<li class="${top>0&&t.p===top?'lead':''}"><span>${esc(t.n)}</span><b>${t.p}</b><button data-t="${i}" data-d="-1" aria-label="Togli un punto a ${esc(t.n)}">−</button><button data-t="${i}" data-d="1" aria-label="Aggiungi un punto a ${esc(t.n)}">+</button></li>`).join('');
+ $('bvoc').textContent=S.voice?'Voce sì':'Voce no';$('bvoc').setAttribute('aria-pressed',S.voice);$('mus').value=S.mus;
+ $('draw').textContent=S.over?'Nuova partita':S.drawn.length?'Estrai':'Inizia';save()}
+const say=x=>{$('say').textContent=x};
+function lock(v){busy=v;$('draw').disabled=v;if(!v)$('draw').focus({preventScroll:true})}
+
+/* ---- Finestra di dialogo ---- */
+let onclose=null;
+async function ask(html,setup){while(target)await wait(300);const d=$('dlg');return new Promise(r=>{if(d.open)d.close();let val=null;d.innerHTML=html;
+ onclose=()=>{d.onclick=null;onclose=null;r(val)};
+ d.onclick=e=>{const b=e.target.closest('[data-v]');if(b){val=b.dataset.v;d.close()}};
+ d.showModal();d.scrollTop=0;if(setup)setup(d)})}
+$('dlg').addEventListener('close',()=>onclose&&onclose());
+const teamPick=()=>`<div class="pick">${S.teams.map((t,i)=>`<button data-v="${i}">${esc(t.n)}</button>`).join('')}</div><div class="row"><button data-v="">Nessuno</button></div>`;
+async function award(p,q='Chi ha vinto?'){const v=await ask(`<h2>${q}</h2><p>${p} punti alla squadra che scegli.</p>${teamPick()}`);if(v){S.teams[+v].p+=p;play('win');say(`${p} punti per ${S.teams[+v].n}!`);draw()}}
+
+/* ---- Estrazione ---- */
+const left=()=>starts(120).map(i=>i+1).filter(n=>!S.drawn.includes(n));
+function spinTo(h){const target=(h+1)*30,cur=((angle%360)+360)%360;angle+=360+((target-cur+360)%360);$('beam').style.transform=`rotate(${angle}deg)`}
+function riddle(n){const k=rnd(3);if(k===0&&n>1){const a=Math.floor(n/2);return`Il doppio di ${a}${n%2?', più 1':''}`}
+ if(k===1){const a=2+rnd(Math.max(1,Math.min(20,n-2)));return n>4?`${n-a} più ${a}`:`${n+5} meno 5`}
+ const a=10*Math.ceil((n+1)/10)+10;return`${a} meno ${a-n}`}
+async function one(n){audio();S.turn++;n=n||left()[rnd(left().length)];if(!n)return;$('now').textContent='';const h=hourOf(n);
+ say('Tic, tac, tic, tac…');spinTo(h);for(let i=0;i<13;i++){play('tick');await wait(50+i*i*1.7)}await wait(250);
+ say(`Ore ${h+1}! Un numero dal ${h*10+1} al ${h*10+10}…`);
+ if(S.myst){S.myst=false;await wait(700);await ask(`<h2>Numero misterioso</h2><p class="show">Che numero è?</p><div class="huge">${riddle(n)}</div><div class="row"><button class="go" data-v="1">Svela il numero</button></div>`)}else await wait(1100);
+ S.drawn.push(n);$('now').textContent=n;play('ding');speak(String(n));
+ const miss=COMBO.find(k=>!S.won[k.id]&&inPlay().some(c=>{const cd=card(c);return k.sets.some(s=>s.every(i=>S.drawn.includes(cd[i])&&cd[i]!==n))}));
+ say(miss?`${n}! E qualcuno ha già “${miss.n}” ma dorme…`:`${n}!`);draw();
+ if(S.special.includes(n)&&S.ev.length){await wait(1300);await event(S.ev.shift(),n)}
+ draw()}
+async function turn(){if(busy||$('dlg').open)return;audio();if(!style)style=S.mus;if(S.over)return newGame();lock(true);try{await one()}finally{lock(false)}}
+
+const box=(t,p,b='Avanti',x='')=>ask(`<h2>${t}</h2><p class="show">${p}</p>${x}<div class="row"><button class="go" data-v="1">${b}</button></div>`);
+async function event(e,n){play('event');
+ if(e==='doppio'){await box('Doppio rintocco','L\u2019orologio corre: arrivano subito altri due numeri.','Via!');await one();await wait(1500);await one()}
+ if(e==='solare'){const o=S.drawn.filter(x=>x!==n);if(!o.length)return box('Ora solare','Si torna indietro di un numero, ma non ce ne sono. Salvi!');const x=o[rnd(o.length)];S.drawn=S.drawn.filter(y=>y!==x);draw();await box('Ora solare','Le lancette tornano indietro. Questo numero rientra nel sacchetto: chi l\u2019ha segnato toglie il segnalino.','Tolto',`<div class="huge">${x}</div>`)}
+ if(e==='giostra'){S.shift=(S.shift+1)%S.teams.length;draw();await box('Giro di giostra','Ogni squadra passa tutte le sue cartelle, segnalini compresi, a quella indicata qui sotto.','Fatto',`<p>${S.teams.map((t,i)=>esc(t.n)+' → '+esc(S.teams[(i+1)%S.teams.length].n)).join('<br>')}</p>`)}
+ if(e==='piccoli'){await box('Comandano i piccoli','Il più piccolo della sala viene al tabellone e sceglie il prossimo numero, quello che vuole. Corromperlo con i cioccolatini è permesso.','Scegli sul tabellone');
+  $('dial').classList.add('choose');say('Tocca un numero libero sul tabellone.');const x=await new Promise(r=>chooser=r);chooser=null;$('dial').classList.remove('choose');S.turn++;S.drawn.push(x);$('now').textContent=x;play('ding');speak(String(x));say(`${x}, per ordine dei piccoli!`);draw();
+  if(S.special.includes(x)&&S.ev.length){await wait(1200);await event(S.ev.shift(),x)}}
+ if(e==='mistero'){S.myst=true;await box('Numero misterioso','Il prossimo numero non verrà detto: dovrete calcolarlo.')}
+ if(e==='raddoppio'){S.dbl=true;draw();await box('Tempo doppio','La prossima combinazione vale il doppio dei punti.')}
+ if(e==='ladro'){const P=S.teams.map(t=>t.p),hi=P.indexOf(Math.max(...P)),lo=P.lastIndexOf(Math.min(...P));if(P[hi]===P[lo])await box('Ladro di minuti','Il ladro ruba 5 punti a chi è in testa, ma siete tutti pari. Torna a casa a mani vuote.');
+  else{const k=Math.min(5,P[hi]);S.teams[hi].p-=k;S.teams[lo].p+=k;draw();await box('Ladro di minuti',`${esc(S.teams[lo].n)}, in fondo alla classifica, ruba ${k} punti a ${esc(S.teams[hi].n)}.`)}}
+ if(e==='fortuna'){const w=inPlay().filter(c=>card(c).includes(n));w.forEach(c=>S.teams[owner(c)].p+=3);draw();await box('Numero fortunato',w.length?`Ogni cartella con il ${n} regala 3 punti alla sua squadra.`:`Nessuna cartella ha il ${n}. Peccato!`,'Avanti',w.length?`<p>${w.map(c=>`Cartella ${c}, ${esc(S.teams[owner(c)].n)}`).join('<br>')}</p>`:'')}
+ if(e==='statue')await statue();if(e==='schiena')await schiena();if(e==='melodia')await melodia();if(e==='calcio'||e==='musica')await quiz(e)}
+
+async function quiz(k){const T=k==='calcio'?'Quiz calcio':'Quiz musica';
+ await box(T,'Tocca ai ragazzi dai 12 ai 15 anni: uno per squadra davanti allo schermo. Tre domande. Al \u201cvia\u201d alzate da 1 a 4 dita, tutti insieme. Ogni risposta giusta vale 5 punti. Gli adulti possono solo soffrire in silenzio.','Pronti');
+ for(let i=1;i<=3;i++){if(!qleft[k].length)qleft[k]=shuffle([...QUIZ[k]]);const[q,...a]=qleft[k].pop(),o=shuffle([...a]),got=new Set();
+  await ask(`<h2>${T}, domanda ${i} di 3</h2><p class="show">${q}</p><ol class="opts" id="op">${o.map(x=>`<li>${x}</li>`).join('')}</ol><div class="row" id="qb"><button class="go" id="rv">Svela la risposta</button></div>`,()=>{$('rv').onclick=()=>{$('op').children[o.indexOf(a[0])].className='yes';play('ding');
+   $('qb').innerHTML=`<p>Tocca le squadre che hanno indovinato:</p><div class="pick" id="qt">${S.teams.map((t,j)=>`<button data-j="${j}" aria-pressed="false">${esc(t.n)}</button>`).join('')}</div><button class="go" data-v="1">${i<3?'Prossima domanda':'Fine del quiz'}</button>`;
+   $('qt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;got.has(j)?got.delete(j):got.add(j);b.setAttribute('aria-pressed',got.has(j))}}});
+  got.forEach(j=>S.teams[j].p+=5);if(got.size)play('win');draw()}}
+async function statue(){await box('Statue di mezzanotte','Un ballerino per squadra. Quando la musica si ferma, immobili! Chi si muove è fuori. L\u2019ultimo in piedi vince 10 punti.','Musica!');
+ const was=style;style='disco';hold=false;duck(.8);let run=true;
+ (async()=>{while(run){hold=false;const x=$('stt');if(x)x.textContent='Balla!';await wait(5000+rnd(7000));if(!run)break;hold=true;if($('stt'))$('stt').textContent='Fermi!';await wait(4000)}})();
+ await ask('<h2>Statue di mezzanotte</h2><div class="huge" id="stt">Balla!</div><div class="row"><button class="go" data-v="1">Abbiamo un vincitore</button></div>');
+ run=false;hold=false;style=was;duck(.4);await award(10)}
+async function schiena(){await box('Spalle allo schermo','Uno per squadra si siede dando le spalle al proiettore. Tutti gli altri mimano quello che leggono, senza parlare. Chi indovina per primo vince 10 punti.','Tutti girati? Via!');
+ if(!wordsLeft.length)wordsLeft=shuffle([...WORDS]);const w=wordsLeft.pop(),end=Date.now()+60000;
+ const id=setInterval(()=>{const x=$('tm'),s=Math.max(0,Math.ceil((end-Date.now())/1000));if(x)x.textContent=s?`${s} secondi`:'Tempo scaduto!';if(s<=10&&s>0)play('tick');if(!s){play('no');clearInterval(id)}},1000);
+ await ask(`<h2 id="tm">60 secondi</h2><div class="huge">${w}</div><div class="row"><button class="go" data-v="1">Fine</button></div>`);clearInterval(id);await award(10,'Chi ha indovinato?')}
+async function melodia(){await box('Il carillon rotto','Ascoltate la melodia. Chi la riconosce alza la mano: 10 punti a chi dice il titolo per primo.','Ascolta');
+ if(!tunesLeft.length)tunesLeft=shuffle([...TUNES]);const[t,m]=tunesLeft.pop();hold=true;let until=0;const go=()=>{if(Date.now()>until)until=Date.now()+tune(m,120)};
+ await ask('<h2>Il carillon rotto</h2><div class="huge" id="sol">Che cos\u2019è?</div><div class="row"><button id="again">Riascolta</button><button id="sv">Svela il titolo</button><button class="go" data-v="1">Assegna i punti</button></div>',()=>{go();$('again').onclick=go;$('sv').onclick=()=>{$('sol').textContent=t}});
+ hold=false;await award(10,'Chi l\u2019ha riconosciuta?')}
+
+/* ---- Controllo vincite ---- */
+async function claim(k){if(busy)return;const w=S.won[k.id];
+ if(w&&w.turn!==S.turn)return box(k.n,`Già vinta da ${w.t.map(i=>esc(S.teams[i].n)).join(', ')}.`,'Chiudi');
+ const v=await ask(`<h2>${k.n}</h2><p class="show">${k.d}.</p><p>Vale per la prima cartella che la chiama. Se due la chiamano sullo stesso numero, vincono entrambe.</p><form id="cf"><label for="cn">Numero della cartella</label><input id="cn" inputmode="numeric" autocomplete="off"><p id="ce" role="alert"></p><button class="go">Controlla</button></form>`,d=>{$('cn').focus();$('cf').onsubmit=e=>{e.preventDefault();const c=+$('cn').value;if(!inPlay().includes(c)){$('ce').textContent=`In questa partita giocano le cartelle da ${inPlay()[0]} a ${inPlay().at(-1)}.`;return}pend=c;d.close()}});
+ const c=pend;pend=0;if(!c)return;
+ const ok=has(c,k),t=owner(c),dup=ok&&w&&w.c.includes(c),mult=w?w.m:S.dbl?2:1,p=k.p*mult;
+ if(ok&&!dup){S.teams[t].p+=p;if(w){w.t.push(t);w.c.push(c)}else{S.won[k.id]={t:[t],c:[c],turn:S.turn,m:mult};S.dbl=false}say(`${k.n}: ${p} punti a ${S.teams[t].n}!`)}
+ play(ok?'win':'no');draw();
+ await ask(`<div class="check"><div>${cardSvg(c,true)}</div><div><h2>${dup?'Già premiata':ok?k.n+' valida!':'Falso allarme!'}</h2><p class="show">${dup?'Questa cartella ha già preso i punti.':ok?`${p} punti a ${esc(S.teams[t].n)}.`:`A ${esc(S.teams[t].n)} manca ancora qualcosa. Penitenza: un verso del cucù, tutti insieme.`}</p><button class="go" data-v="1">Avanti</button></div></div>`);
+ if(ok&&!dup&&k.id==='full'&&!S.over){const more=await ask('<h2>È Mezzanotte!</h2><p class="show">Qualcun altro ha completato la cartella con questo stesso numero?</p><div class="row"><button class="go" data-v="1">No, chiudi la partita</button><button data-v="">Sì, controlliamo</button></div>');if(more)await finish()}}
+let pend=0;
+async function finish(){if(!S.won.late){const cs=inPlay().map(c=>[c,hits(c).filter(Boolean).length]),m=Math.min(...cs.map(x=>x[1])),z=cs.filter(x=>x[1]===m),[c]=z[rnd(z.length)],t=owner(c);S.teams[t].p+=15;S.won.late={t:[t]};draw();
+  await ask(`<div class="check"><div>${cardSvg(c,true)}</div><div><h2>Il ritardatario</h2><p class="show">La cartella ${c} ha solo ${m} numeri${z.length>1?' (estratta a sorte fra le '+z.length+' più indietro)':''}. 15 punti di consolazione a ${esc(S.teams[t].n)}!</p><button class="go" data-v="1">Classifica</button></div></div>`)}
+ S.over=true;draw();play('win');const r=[...S.teams].sort((a,b)=>b.p-a.p);
+ await ask(`<h2>${esc(r[0].n)} in testa!</h2><p class="show">${r.map(t=>`${t.p} punti, ${esc(t.n)}`).join('<br>')}</p><div class="row"><button class="go" data-v="1">Avanti</button></div>`)}
+async function newGame(){const v=await ask('<h2>Nuova partita</h2><p>Il secondo mazzo ha cartelle diverse, numerate da 101 in su: ridistribuitele prima di partire.</p><div class="row"><button class="go" data-v="2">Mazzo 2, tieni i punti</button><button data-v="1">Mazzo 1, tieni i punti</button><button data-v="0">Mazzo 1, punti a zero</button></div>');
+ if(v===null)return;if(v==='0')S.teams.forEach(t=>t.p=0);Object.assign(S,fresh(),{deck:v==='2'?2:1});$('now').textContent='';say('Cartelle pronte? Si ricomincia.');draw()}
+
+/* ---- PDF delle cartelle, 4 per foglio A4 ---- */
+function pdf(deck){const N=S.teams.length*4,pages=[],K=.5523,f=x=>x.toFixed(2),lat=s=>[...s].map(c=>c.charCodeAt(0)<256?c:'?').join('').replace(/[\\()]/g,'\\$&');
+ const circ=(x,y,r,op)=>`${f(x+r)} ${f(y)} m ${f(x+r)} ${f(y+K*r)} ${f(x+K*r)} ${f(y+r)} ${f(x)} ${f(y+r)} c ${f(x-K*r)} ${f(y+r)} ${f(x-r)} ${f(y+K*r)} ${f(x-r)} ${f(y)} c ${f(x-r)} ${f(y-K*r)} ${f(x-K*r)} ${f(y-r)} ${f(x)} ${f(y-r)} c ${f(x+K*r)} ${f(y-r)} ${f(x+r)} ${f(y-K*r)} ${f(x+r)} ${f(y)} c ${op}\n`;
+ const num=(s,x,y,z)=>`BT /F1 ${z} Tf ${f(x-String(s).length*z*.278)} ${f(y-z*.35)} Td (${s}) Tj ET\n`;
+ const col=deck===2?'0.05 0.35 0.55':'0.71 0.07 0.17';
+ for(let i=0;i<N;i+=4){let s='0.7 G 0.5 w [4 4] 0 d 297.5 20 m 297.5 822 l S 20 421 m 575 421 l S [] 0 d\n';
+  for(let j=0;j<4&&i+j<N;j++){const c=base(deck)+i+j+1,x=j%2?446:149,y=j<2?615:204,R=134;
+   s+=`${col} RG 3 w ${circ(x,y,R,'S')}0.8 G 1 w\n`;for(let h=0;h<12;h++){const[a,b]=pos(h,R,15),[p,q]=pos(h,48,15);s+=`${f(x+p)} ${f(y-q)} m ${f(x+a)} ${f(y-b)} l S\n`}
+   s+='0.1 g\n';card(c).forEach((n,h)=>{const[a,b]=pos(h,101);s+=num(n,x+a,y-b,25)});
+   s+=`${col} rg ${circ(x,y,46,'f')}1 g ${num(c,x,y,38)}0.1 g BT /F1 14 Tf ${f(x-R)} ${f(y+R+24)} Td (${lat(S.teams[Math.floor((i+j)/4)].n)}) Tj ET BT /F1 10 Tf ${f(x-R)} ${f(y+R+10)} Td (Mazzo ${deck}, cartella ${c}) Tj ET\n`}
+  pages.push(s)}
+ const o=['<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>4+i*2+' 0 R').join(' ')}]>>`,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'];
+ pages.forEach((s,i)=>o.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R>>>>/Contents ${5+i*2} 0 R>>`,`<</Length ${s.length}>>stream\n${s}\nendstream`));
+ let out='%PDF-1.4\n';const at=o.map((x,i)=>{const p=out.length;out+=`${i+1} 0 obj\n${x}\nendobj\n`;return p}),xr=out.length;
+ out+=`xref\n0 ${o.length+1}\n0000000000 65535 f \n${at.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+ return new Blob([Uint8Array.from(out,c=>c.charCodeAt(0))],{type:'application/pdf'})}
+let downloads=null;if(window.claude&&claude.use)claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
+async function setup(){const started=S.drawn.length>0;let show=1;
+ await ask(`<h2>Squadre e cartelle</h2><p>Ogni squadra ha 4 cartelle, una a testa. ${started?'A partita iniziata puoi cambiare solo i nomi.':''}</p><label for="tn">Numero di squadre</label><select id="tn" style="color:#fff;margin:0 0 14px 10px" ${started?'disabled':''}>${[2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===S.teams.length?'selected':''}>${n}</option>`).join('')}</select><div class="names" id="nm"></div>
+ <div class="row"><button class="go" id="p1">Scarica mazzo 1 in PDF</button><button class="go" id="p2">Scarica mazzo 2 in PDF</button><button id="sw">Mostra mazzo 2</button><button data-v="1">Chiudi</button></div><p id="pm" role="status" style="margin-top:12px">Il mazzo 2 serve per la seconda partita. Stampa a grandezza A4: 4 cartelle per foglio.</p><div class="cards" id="cs"></div>`,d=>{
+  const nm=()=>{$('nm').innerHTML=S.teams.map((t,i)=>`<input id="t${i}" aria-label="Nome squadra ${i+1}" maxlength="24" value="${esc(t.n)}">`).join('')},cs=()=>{$('cs').innerHTML=starts(S.teams.length*4).map(i=>cardSvg(base(show)+i+1)).join('')};nm();cs();
+  $('nm').oninput=e=>{const i=+e.target.id.slice(1);S.teams[i].n=e.target.value||NAMES[i];draw()};
+  $('tn').onchange=e=>{const n=+e.target.value;S.teams=starts(n).map(i=>S.teams[i]||{n:NAMES[i],p:0});nm();cs();draw()};
+  $('sw').onclick=()=>{show=3-show;$('sw').textContent=`Mostra mazzo ${3-show}`;cs()};
+  const get=k=>async()=>{if(!downloads){$('pm').textContent='Qui il download non è disponibile: apri la pagina su claude.ai con il tuo account, oppure fotografa le cartelle qui sotto.';return}try{await downloads.save({filename:`cartelle-mazzo-${k}.pdf`,data:pdf(k)});$('pm').textContent=`Mazzo ${k} pronto da stampare.`}catch(e){$('pm').textContent='Download non completato. Riprova, oppure fotografa le cartelle qui sotto.'}};
+  $('p1').onclick=get(1);$('p2').onclick=get(2)})}
+const rules=()=>ask(`<h2>Come si gioca</h2><p>I numeri sono 120, dieci per ogni ora: dall'1 al 10 stanno all'una, dall'11 al 20 alle due, fino alle dodici. La tua cartella è un orologio con un numero per ogni ora. Copri con un segnalino quelli che escono.</p><p>La lancetta dice prima l'ora, poi esce il numero. Appena completi una figura urla il suo nome: la prima cartella che la chiama prende i punti per la squadra. Le figure valgono anche ruotate.</p><div class="rules">${COMBO.map(k=>`<div>${mini(k.ex)}<span><b>${k.n}, ${k.p}</b><br>${k.d}</span></div>`).join('')}<div>${mini([])}<span><b>Il ritardatario, 15</b><br>Alla fine, la cartella con meno numeri</span></div></div><p>Dodici numeri tratteggiati nascondono un colpo di scena: nove cambiano la partita, due sono quiz di calcio e musica per i ragazzi di 12-15 anni, una è una prova per tutti. Chi conduce tocca la figura per controllare la cartella. La barra spaziatrice estrae.</p><button class="go" data-v="1">Capito</button>`);
+
+/* ---- Mezzanotte ---- */
+let target=0,shown=-1,done=false,sparks=[],fwOn=false,auto=0;
+const nextYear=()=>new Date(new Date().getFullYear()+1,0,1).getTime();
+let year=0;function openMid(t){year=new Date().getFullYear()+1;audio();if($('dlg').open)$('dlg').close();target=t;shown=-1;done=false;sparks=[];$('mid').classList.add('on');tickMid()}
+function closeMid(){$('mid').classList.remove('on');target=0;fwOn=false;hold=false}
+function tickMid(){if(!target)return;const s=Math.ceil((target-Date.now())/1000);if(s===shown)return;shown=s;
+ if(s>0){const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');$('cd').textContent=s<=60?s:h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`;$('cd').style.fontSize=h?'clamp(64px,17vw,300px)':'';$('cdt').textContent=s<=10?'Tutti insieme!':'Mancano';if(s<=60&&ac){hold=true;play('tick')}if(s<=10)speak(String(s))}
+ else if(!done){done=true;hold=true;$('cdt').textContent='Buon anno!';$('cd').style.fontSize='';$('cd').textContent=year;
+  fwOn=true;requestAnimationFrame(fire);if(audio()){for(let i=0;i<12;i++)bell(ac.currentTime+i*1.3);setTimeout(()=>{if(target)tune([...AULD,...AULD],100,.4)},16500)}}}
+setInterval(()=>{if(target)tickMid();else{const y=nextYear();if(y-Date.now()<120000&&auto!==y){auto=y;openMid(y)}}},100);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fire(){const c=$('fw'),g=c.getContext('2d');if(c.width!==c.clientWidth){c.width=c.clientWidth;c.height=c.clientHeight}g.clearRect(0,0,c.width,c.height);if(!fwOn||calm)return;
+ if(Math.random()<.05&&sparks.length<700){const x=Math.random()*c.width,y=Math.random()*c.height*.6,k=['#ffd338','#fff','#ffc9cf'][rnd(3)];for(let i=0;i<60;i++){const a=i/60*6.283,v=2+Math.random()*4;sparks.push({x,y,u:Math.cos(a)*v,v:Math.sin(a)*v,l:70,k})}}
+ sparks=sparks.filter(p=>p.l-->0);for(const p of sparks){p.x+=p.u;p.y+=p.v;p.v+=.05;p.u*=.985;g.globalAlpha=p.l/70;g.fillStyle=p.k;g.fillRect(p.x,p.y,5,5)}g.globalAlpha=1;requestAnimationFrame(fire)}
+async function mid(){const v=await ask('<h2>Mezzanotte</h2><p class="show">Il conto alla rovescia parte da solo due minuti prima, se la pagina è aperta. Segue l\u2019ora di questo computer.</p><div class="row"><button class="go" data-v="1">Mostra il conto alla rovescia</button><button data-v="2">Prova il finale</button><button data-v="">Chiudi</button></div>');if(v==='1')openMid(nextYear());if(v==='2')openMid(Date.now()+10500)}
+
+/* ---- Comandi ---- */
+buildDial();draw();if(S.drawn.length)$('now').textContent=S.drawn.at(-1);say(S.drawn.length?'Partita ripresa da dove eravate.':'Cartelle in mano? Si comincia.');
+$('draw').onclick=turn;$('brul').onclick=()=>busy||rules();$('bset').onclick=()=>busy||setup();$('bmid').onclick=()=>busy||mid();$('mclose').onclick=closeMid;
+$('mus').onchange=e=>{S.mus=style=e.target.value;audio();save()};
+$('bvoc').onclick=()=>{S.voice=!S.voice;draw()};
+$('bfull').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>say('Schermo intero non disponibile qui: usa F11.'))}catch(e){say('Schermo intero non disponibile qui: usa F11.')}};
+$('combos').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;if(b.id==='late')return box('Il ritardatario','15 punti di consolazione alla cartella con meno numeri coperti. Si assegna da solo dopo Mezzanotte.','Chiudi');claim(COMBO[+b.dataset.k])};
+$('teams').onclick=e=>{const b=e.target.closest('button');if(b){const i=b.dataset.t,d=b.dataset.d;S.teams[+i].p=Math.max(0,S.teams[+i].p+ +d);draw();document.querySelector(`#teams [data-t="${i}"][data-d="${d}"]`).focus()}};
+$('dial').onclick=e=>{const g=e.target.closest('.n');if(chooser&&g&&!S.drawn.includes(+g.dataset.n))chooser(+g.dataset.n)};
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)&&!$('dlg').open&&!target){e.preventDefault();turn()}});
+}
+</script></body></html>
