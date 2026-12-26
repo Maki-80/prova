@@ -108,8 +108,9 @@ const mini=ex=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48"
 function card(c){let s=c*7919+2027;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};r();
  return starts(12).map(h=>h*10+1+Math.floor(r()*10))}
 const base=d=>d===2?100:0;
-const inPlay=()=>starts(S.teams.length*4).map(i=>base(S.deck)+i+1);
-const owner=c=>(Math.floor((c-base(S.deck)-1)/4)+S.shift)%S.teams.length;
+const PER=6; // cartelle per squadra
+const inPlay=()=>starts(S.teams.length*PER).map(i=>base(S.deck)+i+1);
+const owner=c=>(Math.floor((c-base(S.deck)-1)/PER)+S.shift)%S.teams.length;
 const hits=c=>card(c).map(n=>S.drawn.includes(n));
 const has=(c,k)=>{const h=hits(c);return k.sets.some(s=>s.every(i=>h[i]))};
 const cardSvg=(c,mark)=>`<svg viewBox="-105 -105 210 210" role="img" aria-label="Cartella ${c}"><circle r="102" fill="#fff" stroke="var(--red)" stroke-width="4"/>${card(c).map((n,h)=>{const[x,y]=pos(h,78),[a,b]=pos(h,100,15),[e,f]=pos(h,42,15),on=mark&&S.drawn.includes(n);return`<path d="M${e} ${f}L${a} ${b}" stroke="#ddd0d2"/><circle cx="${x}" cy="${y}" r="17" fill="${on?'#ffd338':'none'}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="900" fill="#2a0a10">${n}</text>`}).join('')}<circle r="42" fill="var(--red)"/><text y="-12" text-anchor="middle" font-size="11" fill="#fff">Cartella</text><text y="20" text-anchor="middle" font-size="32" font-weight="900" fill="#fff">${c}</text></svg>`;
@@ -121,8 +122,8 @@ const TWIST=['doppio','fortuna','mistero','raddoppio','doppio','solare','ladro',
 // 12 sorprese nei numeri tratteggiati + 4 prove a scadenza fissa: dopo 5, 15, 25 e 35 numeri
 const PROVE=()=>{const q=shuffle(['calcio','musica','torino']).slice(0,2),b=shuffle(['karaoke','dance']);return[b[0],q[0],b[1],q[1]]};
 const fresh=()=>({drawn:[],special:shuffle(starts(120).map(i=>i+1)).slice(0,12),ev:shuffle([...TWIST]),prove:PROVE(),next:5,won:{},turn:0,shift:0,dbl:false,myst:false,over:false});
-let S={teams:NAMES.slice(0,8).map(n=>({n,p:0})),deck:1,voice:true,tema:'toro',...fresh()};
-try{const o=JSON.parse(localStorage.getItem('orologio1'));if(o&&o.teams)S={...S,...o}}catch(e){}
+let S={v6:true,teams:NAMES.slice(0,6).map(n=>({n,p:0})),deck:1,voice:true,tema:'toro',...fresh()};
+try{const o=JSON.parse(localStorage.getItem('orologio1'));if(o&&o.teams){S={...S,...o};if(!o.v6){S.teams=o.teams.slice(0,6).map(t=>({n:t.n,p:0}));Object.assign(S,fresh(),{deck:1})}}}catch(e){}
 S.teams.forEach((t,i)=>{if(t.n===OLD[i])t.n=NAMES[i]});
 S.ev=S.ev.filter(e=>TWIST.includes(e));if(S.drawn.length&&S.next<=5&&S.turn>5)S.next=S.turn+1;
 const save=()=>{try{localStorage.setItem('orologio1',JSON.stringify(S))}catch(e){}};
@@ -290,7 +291,7 @@ async function newGame(){const mid=S.drawn.length&&!S.over,v=await ask(`<h2>Nuov
  if(!v)return;if(v==='f')return finish();if(v==='0')S.teams.forEach(t=>t.p=0);Object.assign(S,fresh(),{deck:v==='2'?2:1});$('now').textContent='';say('Cartelle pronte? Si ricomincia.');draw()}
 
 /* ---- PDF delle cartelle, 4 per foglio A4 ---- */
-function pdf(deck){const N=S.teams.length*4,pages=[],K=.5523,f=x=>x.toFixed(2),lat=s=>[...s].map(c=>c.charCodeAt(0)<256?c:'?').join('').replace(/[\\()]/g,'\\$&');
+function pdf(deck){const N=S.teams.length*PER,pages=[],K=.5523,f=x=>x.toFixed(2),lat=s=>[...s].map(c=>c.charCodeAt(0)<256?c:'?').join('').replace(/[\\()]/g,'\\$&');
  const circ=(x,y,r,op)=>`${f(x+r)} ${f(y)} m ${f(x+r)} ${f(y+K*r)} ${f(x+K*r)} ${f(y+r)} ${f(x)} ${f(y+r)} c ${f(x-K*r)} ${f(y+r)} ${f(x-r)} ${f(y+K*r)} ${f(x-r)} ${f(y)} c ${f(x-r)} ${f(y-K*r)} ${f(x-K*r)} ${f(y-r)} ${f(x)} ${f(y-r)} c ${f(x+K*r)} ${f(y-r)} ${f(x+r)} ${f(y-K*r)} ${f(x+r)} ${f(y)} c ${op}\n`;
  const num=(s,x,y,z)=>`BT /F1 ${z} Tf ${f(x-String(s).length*z*.278)} ${f(y-z*.35)} Td (${s}) Tj ET\n`;
  const col=deck===2?'0.25 0.25 0.25':S.tema==='citta'?'0.04 0.29 0.64':'0.42 0.07 0.15';
@@ -298,7 +299,7 @@ function pdf(deck){const N=S.teams.length*4,pages=[],K=.5523,f=x=>x.toFixed(2),l
   for(let j=0;j<4&&i+j<N;j++){const c=base(deck)+i+j+1,x=j%2?446:149,y=j<2?615:204,R=134;
    s+=`${col} RG 3 w ${circ(x,y,R,'S')}0.8 G 1 w\n`;for(let h=0;h<12;h++){const[a,b]=pos(h,R,15),[p,q]=pos(h,48,15);s+=`${f(x+p)} ${f(y-q)} m ${f(x+a)} ${f(y-b)} l S\n`}
    s+='0.1 g\n';card(c).forEach((n,h)=>{const[a,b]=pos(h,101);s+=num(n,x+a,y-b,25)});
-   s+=`${col} rg ${circ(x,y,46,'f')}1 g ${num(c,x,y,38)}0.1 g BT /F1 14 Tf ${f(x-R)} ${f(y+R+24)} Td (${lat(S.teams[Math.floor((i+j)/4)].n)}) Tj ET BT /F1 10 Tf ${f(x-R)} ${f(y+R+10)} Td (Mazzo ${deck}, cartella ${c}) Tj ET\n`}
+   s+=`${col} rg ${circ(x,y,46,'f')}1 g ${num(c,x,y,38)}0.1 g BT /F1 14 Tf ${f(x-R)} ${f(y+R+24)} Td (${lat(S.teams[Math.floor((i+j)/PER)].n)}) Tj ET BT /F1 10 Tf ${f(x-R)} ${f(y+R+10)} Td (Mazzo ${deck}, cartella ${c}) Tj ET\n`}
   pages.push(s)}
  const o=['<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>4+i*2+' 0 R').join(' ')}]>>`,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'];
  pages.forEach((s,i)=>o.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R>>>>/Contents ${5+i*2} 0 R>>`,`<</Length ${s.length}>>stream\n${s}\nendstream`));
@@ -307,9 +308,9 @@ function pdf(deck){const N=S.teams.length*4,pages=[],K=.5523,f=x=>x.toFixed(2),l
  return new Blob([Uint8Array.from(out,c=>c.charCodeAt(0))],{type:'application/pdf'})}
 let downloads=null;if(window.claude&&claude.use)claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
 async function setup(){const started=S.drawn.length>0;let show=1;
- await ask(`<h2>Squadre e cartelle</h2><p>Ogni squadra ha 4 cartelle, una a testa. ${started?'A partita iniziata puoi cambiare solo i nomi.':''}</p><label for="tn">Numero di squadre</label><select id="tn" style="color:#fff;margin:0 0 14px 10px" ${started?'disabled':''}>${[2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===S.teams.length?'selected':''}>${n}</option>`).join('')}</select><div class="names" id="nm"></div>
+ await ask(`<h2>Squadre e cartelle</h2><p>Ogni squadra ha ${PER} cartelle, una a testa. Se siete in meno, qualcuno ne tiene due. ${started?'A partita iniziata puoi cambiare solo i nomi.':''}</p><label for="tn">Numero di squadre</label><select id="tn" style="color:#fff;margin:0 0 14px 10px" ${started?'disabled':''}>${[2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===S.teams.length?'selected':''}>${n}</option>`).join('')}</select><div class="names" id="nm"></div>
  <div class="row"><button class="go" id="p1">Scarica mazzo 1 in PDF</button><button class="go" id="p2">Scarica mazzo 2 in PDF</button><button id="sw">Mostra mazzo 2</button><button data-v="1">Chiudi</button></div><p id="pm" role="status" style="margin-top:12px">Il mazzo 2 serve per la seconda partita. Stampa a grandezza A4: 4 cartelle per foglio.</p><div class="cards" id="cs"></div>`,d=>{
-  const nm=()=>{$('nm').innerHTML=S.teams.map((t,i)=>`<input id="t${i}" aria-label="Nome squadra ${i+1}" maxlength="24" value="${esc(t.n)}">`).join('')},cs=()=>{$('cs').innerHTML=starts(S.teams.length*4).map(i=>cardSvg(base(show)+i+1)).join('')};nm();cs();
+  const nm=()=>{$('nm').innerHTML=S.teams.map((t,i)=>`<input id="t${i}" aria-label="Nome squadra ${i+1}" maxlength="24" value="${esc(t.n)}">`).join('')},cs=()=>{$('cs').innerHTML=starts(S.teams.length*PER).map(i=>cardSvg(base(show)+i+1)).join('')};nm();cs();
   $('nm').oninput=e=>{const i=+e.target.id.slice(1);S.teams[i].n=e.target.value||NAMES[i];draw()};
   $('tn').onchange=e=>{const n=+e.target.value;S.teams=starts(n).map(i=>S.teams[i]||{n:NAMES[i],p:0});nm();cs();draw()};
   $('sw').onclick=()=>{show=3-show;$('sw').textContent=`Mostra mazzo ${3-show}`;cs()};
@@ -318,7 +319,7 @@ async function setup(){const started=S.drawn.length>0;let show=1;
 const RSORP=[['Doppio rintocco','escono subito altri due numeri.'],['Ora solare','un numero già uscito torna nel sacchetto: chi l\u2019aveva coperto toglie il segnalino.'],['Comandano i piccoli','il più piccolo della sala sceglie il prossimo numero.'],['Numero misterioso','il prossimo numero va calcolato.'],['Tempo doppio','la prossima figura vale il doppio.'],['Ladro di minuti','l\u2019ultima squadra ruba fino a 5 punti alla prima.'],['Numero fortunato','3 punti a ogni cartella che ha il numero appena uscito.']];
 const rules=()=>ask(`<h2>Come si gioca</h2>
 <h3>Chi vince</h3><p class="show">Vince la <b>squadra con più punti</b> alla fine. La partita finisce quando una cartella ha coperto tutti e 12 i numeri e qualcuno urla \u201cMezzanotte!\u201d.</p><p>Fare Mezzanotte vale 50 punti ma non basta per vincere: contano anche le altre figure, le prove e le sorprese.</p>
-<h3>Prima di iniziare</h3><ol class="st"><li>Ogni squadra riceve le sue <b>4 cartelle</b>, una a testa.</li><li>Ognuno prende una dozzina di <b>segnalini</b>: fagioli, pasta, bottoni.</li><li>Una persona sta al PC e conduce.</li></ol>
+<h3>Prima di iniziare</h3><ol class="st"><li>Ogni squadra riceve le sue <b>${PER} cartelle</b>, una a testa. Se siete in meno, qualcuno ne tiene due.</li><li>Ognuno prende una dozzina di <b>segnalini</b>: fagioli, pasta, bottoni.</li><li>Una persona sta al PC e conduce.</li></ol>
 <h3>A ogni numero</h3><ol class="st"><li>Chi conduce preme <b>Estrai</b>. I numeri sono 120, dieci per ogni ora: la lancetta indica l\u2019ora, poi esce il numero.</li><li>Se è sulla tua cartella, <b>coprilo</b>. La cartella è un orologio con un numero per ogni ora.</li><li>Non hai sentito? Con <b>Ripeti</b> si riascolta l\u2019ultimo numero.</li><li>Se hai completato una figura, <b>urla il suo nome</b> e il numero della tua cartella.</li><li>Chi conduce tocca la figura, scrive il numero della cartella e la pagina controlla. Se è giusta, i punti vanno alla <b>squadra</b>.</li></ol>
 <h3>Le figure da completare</h3><p>Ogni figura si vince <b>una volta sola</b>: la prende chi la chiama per primo. Se due persone la chiamano sullo stesso numero, prendono i punti entrambe. Le figure valgono in qualsiasi posizione: per esempio Quarto d\u2019ora vale con 12, 1 e 2, ma anche con 5, 6 e 7.</p><div class="rules">${COMBO.map(k=>`<div>${mini(k.ex)}<span><b>${k.n.replace("!","")}, ${k.p} punti</b><br>${k.d}</span></div>`).join('')}</div>
 <h3>Il premio sfortuna</h3><p>Non si chiama e non si gioca: arriva da solo a fine partita. La pagina cerca la cartella con <b>meno numeri coperti</b> e regala <b>15 punti</b> alla sua squadra. Esempio: se la tua ha solo 5 numeri coperti e tutte le altre ne hanno di più, il premio è tuo.</p>
