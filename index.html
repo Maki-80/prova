@@ -104,16 +104,23 @@ const COMBO=[
  {id:'full',n:'Mezzanotte!',p:50,d:'Tutte e dodici le ore',ex:seq(0,1,12),sets:[seq(0,1,12)]}];
 const mini=ex=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="#fff" stroke="var(--red)" stroke-width="4"/>${starts(12).map(h=>{const[x,y]=pos(h,35);return`<circle cx="${x}" cy="${y}" r="${ex.includes(h)?8:3}" fill="${ex.includes(h)?'var(--red)':'#cfc3c5'}"/>`}).join('')}</svg>`;
 
-/* ---- Cartelle: il numero di cartella determina sempre gli stessi 12 numeri ---- */
-function card(c){let s=c*7919+2027;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};r();
- return starts(12).map(h=>h*10+1+Math.floor(r()*10))}
+/* ---- Cartelle bilanciate: sempre uguali a parità di numero di cartella.
+   In ogni squadra, per ogni ora, le 7 cartelle hanno 7 numeri diversi: nessun numero sta due volte nella stessa squadra.
+   I 3 numeri che mancano ruotano fra le squadre e il 27 non manca mai: ogni squadra lo ha su una cartella sola. ---- */
+function rng(s){const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};r();return r}
+const mix=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const CARDS={},PAIR=[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]]; // coppie che condividono più numeri: ogni coppia due volte su 12 ore
+const role=(t,h,d)=>{const p=PAIR[mix([0,1,2,3,4,5,0,1,2,3,4,5],rng(d*31337+2027))[h]],g=t%4;return t-g+(g===p[0]?0:g===p[1]?3:g===[0,1,2,3].find(x=>!p.includes(x))?1:2)};
+function card(c){if(CARDS[c])return CARDS[c];const d=c>100?2:1,k=c-(d===2?100:0)-1,t=Math.floor(k/PER);
+ return CARDS[c]=starts(12).map(h=>{const D=starts(10).filter(x=>h!==2||x!==6),P=mix(D,rng(d*7919+h*104729+2027)),skip=starts(10-PER).map(i=>P[(role(t,h,d)*(10-PER)+i)%P.length]);
+  return h*10+1+mix(starts(10).filter(x=>!skip.includes(x)),rng(d*15485863+t*32452843+h*49979687+2027))[k%PER]})}
 const base=d=>d===2?100:0;
-const PER=7; // cartelle per squadra
+const PER=7; // cartelle per squadra, al massimo 10
 const inPlay=()=>starts(S.teams.length*PER).map(i=>base(S.deck)+i+1);
 const owner=c=>(Math.floor((c-base(S.deck)-1)/PER)+S.shift)%S.teams.length;
-const hits=c=>card(c).map(n=>S.drawn.includes(n));
+const hits=c=>card(c).map(n=>S.drawn.includes(n)||S.back.includes(n)); // back: tolti da Ora solare in questo turno
 const has=(c,k)=>{const h=hits(c);return k.sets.some(s=>s.every(i=>h[i]))};
-const cardSvg=(c,mark)=>`<svg viewBox="-105 -105 210 210" role="img" aria-label="Cartella ${c}"><circle r="102" fill="#fff" stroke="var(--red)" stroke-width="4"/>${card(c).map((n,h)=>{const[x,y]=pos(h,78),[a,b]=pos(h,100,15),[e,f]=pos(h,42,15),on=mark&&S.drawn.includes(n);return`<path d="M${e} ${f}L${a} ${b}" stroke="#ddd0d2"/><circle cx="${x}" cy="${y}" r="17" fill="${on?'#ffd338':'none'}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="900" fill="#2a0a10">${n}</text>`}).join('')}<circle r="42" fill="var(--red)"/><text y="-12" text-anchor="middle" font-size="11" fill="#fff">Cartella</text><text y="20" text-anchor="middle" font-size="32" font-weight="900" fill="#fff">${c}</text></svg>`;
+const cardSvg=(c,mark)=>`<svg viewBox="-105 -105 210 210" role="img" aria-label="Cartella ${c}"><circle r="102" fill="#fff" stroke="var(--red)" stroke-width="4"/>${card(c).map((n,h)=>{const[x,y]=pos(h,78),[a,b]=pos(h,100,15),[e,f]=pos(h,42,15),on=mark&&(S.drawn.includes(n)||S.back.includes(n));return`<path d="M${e} ${f}L${a} ${b}" stroke="#ddd0d2"/><circle cx="${x}" cy="${y}" r="17" fill="${on?'#ffd338':'none'}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="900" fill="#2a0a10">${n}</text>`}).join('')}<circle r="42" fill="var(--red)"/><text y="-12" text-anchor="middle" font-size="11" fill="#fff">Cartella</text><text y="20" text-anchor="middle" font-size="32" font-weight="900" fill="#fff">${c}</text></svg>`;
 
 /* ---- Stato ---- */
 const OLD=['I Cucù','Le Lancette','I Pendoli','Le Sveglie','I Ritardatari','Le Clessidre','I Minutini','I Nottambuli','Le Meridiane','I Campanari'];
@@ -121,9 +128,9 @@ const NAMES=['Bagna Caudillos','Agnolotti Volanti','Mummie in Ciabatte','Giandui
 const TWIST=['doppio','fortuna','mistero','raddoppio','doppio','solare','ladro','piccoli','mistero','raddoppio','ladro','fortuna'];
 // 12 sorprese nei numeri tratteggiati + 8 prove (3 karaoke, 3 Just Dance, 2 quiz): dopo 5 numeri, poi ogni 9
 const PROVE=()=>{const q=shuffle(['calcio','musica','torino']).slice(0,2),b=shuffle(['karaoke','dance']);return[b[0],q[0],b[1],b[0],b[1],q[1],b[0],b[1]]};
-const fresh=()=>({drawn:[],special:shuffle(starts(120).map(i=>i+1)).slice(0,12),ev:shuffle([...TWIST]),prove:PROVE(),next:5,kq:[],won:{},turn:0,shift:0,dbl:false,myst:false,over:false});
-let S={v4:true,teams:NAMES.slice(0,4).map(n=>({n,p:0})),deck:1,voice:true,tema:'toro',...fresh()};
-try{const o=JSON.parse(localStorage.getItem('orologio1'));if(o&&o.teams){S={...S,...o};if(!o.v4){S.teams=o.teams.slice(0,4).map(t=>({n:t.n,p:0}));Object.assign(S,fresh(),{deck:1})}}}catch(e){}
+const fresh=()=>({drawn:[],special:shuffle(starts(120).map(i=>i+1)).slice(0,12),ev:shuffle([...TWIST]),prove:PROVE(),next:5,kq:null,back:[],y27:false,won:{},turn:0,shift:0,dbl:false,myst:false,over:false});
+let S={v7:true,teams:NAMES.slice(0,4).map(n=>({n,p:0})),deck:1,voice:true,tema:'toro',...fresh()};
+try{const o=JSON.parse(localStorage.getItem('orologio1'));if(o&&o.teams){S={...S,...o};if(!o.v7){S.teams=o.teams.slice(0,4).map(t=>({n:t.n,p:0}));Object.assign(S,fresh(),{deck:1})}}}catch(e){}
 S.teams.forEach((t,i)=>{if(t.n===OLD[i])t.n=NAMES[i]});
 S.ev=S.ev.filter(e=>TWIST.includes(e));if(S.drawn.length&&S.next<=5&&S.turn>5)S.next=S.turn+1;
 const save=()=>{try{localStorage.setItem('orologio1',JSON.stringify(S))}catch(e){}};
@@ -158,11 +165,12 @@ async function song(T,k,b){const kar=k==='karaoke';let id=0;
   const go=()=>{const t=nextSong(k);$('sg').textContent=t;$('lk').href=kar?'https://open.spotify.com/search/'+encodeURIComponent(t.replace(',','')):'https://www.youtube.com/results?search_query='+encodeURIComponent('Just Dance '+t.replace(',',''))};go();$('ot').onclick=go;
   if(kar)$('mn').onclick=()=>{audio();clearInterval(id);const end=Date.now()+60000,f=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000)),m=$('mn');if(m)m.textContent=n?`${n} secondi`:'Tempo! Ripeti';if(!n){clearInterval(id);if(ac)bell(ac.currentTime)}};f();id=setInterval(f,500)}});
  clearInterval(id)}
-async function show(k){if(k==='dance'){await box('Just Dance','Un ballerino per squadra, di qualsiasi età, davanti allo schermo. Si copia la coreografia del video: niente timidezza.','Quale canzone?');await song('Just Dance',k,'Fatto, si vota');return award(10,'Decide l\u2019applauso: chi ha vinto?')}
- let kq=(S.kq||[]).filter(i=>i<S.teams.length);if(kq.length<2)kq=shuffle(starts(S.teams.length));const duo=kq.splice(0,2);S.kq=kq;const two=duo.map(i=>esc(S.teams[i].n));
- await box('Karaoke',`Sfida fra <b>${two[0]}</b> e <b>${two[1]}</b>, estratte a sorte. Una squadra alla volta, ognuna con la sua canzone: un minuto a testa, tutta la squadra al microfono. Gli altri fanno il coro.`,`Tocca a ${two[0]}`);
- await song(`Cantano: ${two[0]}`,k,`Fatto, tocca a ${two[1]}`);await song(`Cantano: ${two[1]}`,k,'Fatto, si vota');
- await award(10,'Decide l\u2019applauso: chi ha cantato meglio?',duo)}
+async function show(k){if(k==='dance'){await box('Just Dance','Un ballerino per squadra, di qualsiasi età, davanti allo schermo. Si copia la coreografia del video: niente timidezza.','Quale canzone?');await song('Just Dance',k,'Fatto, si vota');return award(10,'Decide l\u2019applauso, ma non per la propria squadra: chi ha vinto?')}
+ const N=S.teams.length;if(!S.kq)S.kq=N===4||N===6?shuffle(starts(N)):[]; // 4 squadre: due sfide e un gran finale; 6: tre sfide; altrimenti cantano sempre tutte
+ const ids=S.kq.length>1?S.kq.splice(0,2):shuffle(starts(N)),nm=ids.map(i=>esc(S.teams[i].n)),duel=ids.length<N||N===2;save();
+ await box(duel?'Karaoke':'Karaoke, cantano tutti',(duel?`Sfida fra <b>${nm[0]}</b> e <b>${nm[1]}</b>, estratte a sorte.`:`Tutte le squadre, in ordine tirato a sorte: <b>${nm.join(', ')}</b>.`)+` Una squadra alla volta, ognuna con la sua canzone: un minuto a testa, tutta la squadra al microfono. Gli altri fanno il coro.`,`Tocca a ${nm[0]}`);
+ for(let i=0;i<ids.length;i++)await song(`Cantano: ${nm[i]}`,k,i<ids.length-1?`Fatto, tocca a ${nm[i+1]}`:'Fatto, si vota');
+ await award(10,'Decide l\u2019applauso, ma non per la propria squadra: chi ha cantato meglio?',ids)}
 
 /* Prima risposta = quella giusta. Fatti del 2026 verificati a dicembre 2026. */
 const QUIZ={calcio:[
@@ -246,22 +254,22 @@ async function one(n){audio();S.turn++;n=n||left()[rnd(left().length)];if(!n)ret
  if(n===27){await wait(1800);await anno(n)}
  if(S.special.includes(n)&&S.ev.length){await wait(1900);await event(S.ev.shift(),n)}
  draw()}
-async function turn(){if(busy||$('dlg').open)return;audio();if(S.over)return newGame();lock(true);const n=S.ev.length;try{await one();if(S.prove.length&&S.turn>=S.next&&S.ev.length===n){await wait(1900);await prova()}}finally{lock(false)}}
+async function turn(){if(busy||onclose||$('dlg').open)return;audio();if(S.over)return newGame();if(S.won.full)return closing();lock(true);S.back=[];const n=S.ev.length;try{await one();if(S.prove.length&&S.turn>=S.next&&S.ev.length===n){await wait(1900);await prova()}}finally{lock(false)}}
 async function prova(){const k=S.prove.shift();S.next=S.turn+9;draw();play('event');if(k==='karaoke'||k==='dance')await show(k);else await quiz(k);draw()}
 
 const box=(t,p,b='Avanti',x='')=>ask(`<h2>${t}</h2><p class="show">${p}</p>${x}<div class="row"><button class="go" data-v="1">${b}</button></div>`);
-async function anno(n){if(n!==27)return;const w=inPlay().filter(c=>card(c).includes(27));w.forEach(c=>S.teams[owner(c)].p+=5);draw();play('win');
+async function anno(n){if(n!==27||S.y27)return;S.y27=true;const w=inPlay().filter(c=>card(c).includes(27));w.forEach(c=>S.teams[owner(c)].p+=5);draw();play('win');
  await box('27, il numero dell\u2019anno!',w.length?'Benvenuto 2027: ogni cartella con il 27 regala 5 punti alla sua squadra.':'Benvenuto 2027! Peccato, nessuna cartella ha il 27.','Avanti',w.length?`<p>${w.map(c=>`Cartella ${c}, ${esc(S.teams[owner(c)].n)}`).join('<br>')}</p>`:'')}
 async function event(e,n){play('event');
  if(e==='doppio'){await box('Doppio rintocco','L\u2019orologio corre: arrivano subito altri due numeri.','Via!');await one();await wait(1500);await one()}
- if(e==='solare'){const o=S.drawn.filter(x=>x!==n);if(!o.length)return box('Ora solare','Si torna indietro di un numero, ma non ce ne sono. Salvi!');const x=o[rnd(o.length)];S.drawn=S.drawn.filter(y=>y!==x);draw();await box('Ora solare','Le lancette tornano indietro. Questo numero rientra nel sacchetto: chi l\u2019ha segnato toglie il segnalino.','Tolto',`<div class="huge">${x}</div>`)}
- if(e==='piccoli'){await box('Comandano i piccoli','Il più piccolo della sala viene al tabellone e sceglie il prossimo numero, quello che vuole. Corromperlo con i cioccolatini è permesso.','Scegli sul tabellone');
-  $('dial').classList.add('choose');say('Tocca un numero libero sul tabellone.');const x=await new Promise(r=>chooser=r);chooser=null;$('dial').classList.remove('choose');S.turn++;S.drawn.push(x);$('now').textContent=x;play('ding');speak('n'+x);say(`${x}, per ordine dei piccoli!`);draw();
-  await anno(x);if(S.special.includes(x)&&S.ev.length){await wait(1200);await event(S.ev.shift(),x)}}
+ if(e==='solare'){const o=S.drawn.filter(x=>x!==n);if(!o.length)return box('Ora solare','Si torna indietro di un numero, ma non ce ne sono. Salvi!');const x=o[rnd(o.length)];S.drawn=S.drawn.filter(y=>y!==x);S.back.push(x);draw();await box('Ora solare','Le lancette tornano indietro. Questo numero, tirato a sorte, rientra nel sacchetto: chi l\u2019ha segnato toglie il segnalino. Chi aveva appena completato una figura può ancora chiamarla adesso.','Tolto',`<div class="huge">${x}</div>`)}
+ if(e==='piccoli'){await box('Comandano i piccoli','Ogni squadra manda al tabellone il suo più piccolo: ognuno sceglie un numero, quello che vuole. L\u2019ordine è tirato a sorte e le figure si chiamano alla fine, tutti insieme.','Si comincia');
+  for(const t of shuffle(starts(S.teams.length))){if(!left().length)break;$('dial').classList.add('choose');$('now').textContent='';say(`${S.teams[t].n}: il più piccolo tocca un numero libero.`);const x=await new Promise(r=>chooser=r);chooser=null;$('dial').classList.remove('choose');S.turn++;S.drawn.push(x);$('now').textContent=x;play('ding');speak('n'+x);say(`${x}, scelto da ${S.teams[t].n}!`);draw();await wait(2000);
+   await anno(x);if(S.special.includes(x)&&S.ev.length)await event(S.ev.shift(),x)}}
  if(e==='mistero'){S.myst=true;await box('Numero misterioso','Il prossimo numero non verrà detto: dovrete calcolarlo.')}
  if(e==='raddoppio'){S.dbl=true;draw();await box('Tempo doppio','La prossima combinazione vale il doppio dei punti.')}
- if(e==='ladro'){const P=S.teams.map(t=>t.p),hi=P.indexOf(Math.max(...P)),lo=P.lastIndexOf(Math.min(...P));if(P[hi]===P[lo])await box('Ladro di minuti','Il ladro ruba 5 punti a chi è in testa, ma siete tutti pari. Torna a casa a mani vuote.');
-  else{const k=Math.min(5,P[hi]);S.teams[hi].p-=k;S.teams[lo].p+=k;draw();await box('Ladro di minuti',`${esc(S.teams[lo].n)}, in fondo alla classifica, ruba ${k} punti a ${esc(S.teams[hi].n)}.`)}}
+ if(e==='ladro'){const P=S.teams.map(t=>t.p),any=v=>{const z=starts(P.length).filter(i=>P[i]===v);return z[rnd(z.length)]},hi=any(Math.max(...P)),lo=any(Math.min(...P));if(P[hi]===P[lo])await box('Ladro di minuti','Il ladro ruba 5 punti a chi è in testa, ma siete tutti pari. Torna a casa a mani vuote.');
+  else{const k=Math.min(5,P[hi]);S.teams[hi].p-=k;S.teams[lo].p+=k;draw();await box('Ladro di minuti',`${esc(S.teams[lo].n)}, in fondo alla classifica, ruba ${k} punti a ${esc(S.teams[hi].n)}. A pari punti si tira a sorte.`)}}
  if(e==='fortuna'){const w=inPlay().filter(c=>card(c).includes(n));w.forEach(c=>S.teams[owner(c)].p+=3);draw();await box('Numero fortunato',w.length?`Ogni cartella con il ${n} regala 3 punti alla sua squadra.`:`Nessuna cartella ha il ${n}. Peccato!`,'Avanti',w.length?`<p>${w.map(c=>`Cartella ${c}, ${esc(S.teams[owner(c)].n)}`).join('<br>')}</p>`:'')}
  }
 
@@ -273,17 +281,20 @@ async function quiz(k){const T='Quiz '+(k==='torino'?'Torino':k),chi=k==='torino
    $('qt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;got.has(j)?got.delete(j):got.add(j);b.setAttribute('aria-pressed',got.has(j))}}});
   got.forEach(j=>S.teams[j].p+=5);if(got.size)play('win');draw()}}
 /* ---- Controllo vincite ---- */
-async function claim(k){if(busy)return;const w=S.won[k.id];
+async function closing(){if(S.won.full&&!S.over){const more=await ask('<h2>È Mezzanotte!</h2><p class="show">Qualcun altro ha completato una figura con questo stesso numero?</p><p>Controllate tutti: dopo la chiusura non si possono più chiamare figure.</p><div class="row"><button class="go" data-v="1">No, chiudi la partita</button><button data-v="">Sì, controlliamo</button></div>');if(more)await finish()}}
+async function claim(k){if(busy||onclose)return;if(S.over)return box('Partita finita','Le figure non si possono più chiamare. Premi \u201cNuova partita\u201d per giocare ancora.','Chiudi');const w=S.won[k.id];
  if(w&&w.turn!==S.turn)return box(k.n,`Già vinta da ${w.t.map(i=>esc(S.teams[i].n)).join(', ')}.`,'Chiudi');
  const v=await ask(`<h2>${k.n}</h2><p class="show">${k.d}.</p><p>Vale per la prima cartella che la chiama. Se due la chiamano sullo stesso numero, vincono entrambe.</p><form id="cf"><label for="cn">Numero della cartella</label><input id="cn" inputmode="numeric" autocomplete="off"><p id="ce" role="alert"></p><button class="go">Controlla</button></form>`,d=>{$('cn').focus();$('cf').onsubmit=e=>{e.preventDefault();const c=+$('cn').value;if(!inPlay().includes(c)){$('ce').textContent=`In questa partita giocano le cartelle da ${inPlay()[0]} a ${inPlay().at(-1)}.`;return}pend=c;d.close()}});
- const c=pend;pend=0;if(!c)return;
+ const c=pend;pend=0;if(!c)return closing();
  const ok=has(c,k),t=owner(c),dup=ok&&w&&w.c.includes(c),mult=w?w.m:S.dbl?2:1,p=k.p*mult;
  if(ok&&!dup){S.teams[t].p+=p;if(w){w.t.push(t);w.c.push(c)}else{S.won[k.id]={t:[t],c:[c],turn:S.turn,m:mult};S.dbl=false}say(`${k.n}: ${p} punti a ${S.teams[t].n}!`)}
  play(ok?'win':'no');draw();
  await ask(`<div class="check"><div>${cardSvg(c,true)}</div><div><h2>${dup?'Già premiata':ok?k.n+' valida!':'Falso allarme!'}</h2><p class="show">${dup?'Questa cartella ha già preso i punti.':ok?`${p} punti a ${esc(S.teams[t].n)}.`:`A ${esc(S.teams[t].n)} manca ancora qualcosa. Penitenza: un verso del cucù, tutti insieme.`}</p><button class="go" data-v="1">Avanti</button></div></div>`);
- if(ok&&!dup&&k.id==='full'&&!S.over){const more=await ask('<h2>È Mezzanotte!</h2><p class="show">Qualcun altro ha completato la cartella con questo stesso numero?</p><div class="row"><button class="go" data-v="1">No, chiudi la partita</button><button data-v="">Sì, controlliamo</button></div>');if(more)await finish()}}
+ await closing()}
 let pend=0;
-async function finish(){if(!S.won.late){const cs=inPlay().map(c=>[c,hits(c).filter(Boolean).length]),m=Math.min(...cs.map(x=>x[1])),z=cs.filter(x=>x[1]===m),[c]=z[rnd(z.length)],t=owner(c);S.teams[t].p+=15;S.won.late={t:[t]};draw();
+async function finish(){if(S.over)return;
+ if(S.kq&&S.kq.length>1&&S.prove.includes('karaoke')){const nm=S.kq.slice(0,2).map(i=>esc(S.teams[i].n));if(await ask(`<h2>Manca un karaoke</h2><p class="show">${nm.join(' e ')} non hanno ancora cantato, le altre sì. Per essere alla pari conviene farlo adesso: due minuti.</p><div class="row"><button class="go" data-v="1">Facciamolo</button><button data-v="">Salta</button></div>`)){S.prove.splice(S.prove.indexOf('karaoke'),1);await show('karaoke')}}
+ if(!S.won.late){const cs=inPlay().map(c=>[c,hits(c).filter(Boolean).length]),m=Math.min(...cs.map(x=>x[1])),z=cs.filter(x=>x[1]===m),[c]=z[rnd(z.length)],t=owner(c);S.teams[t].p+=15;S.won.late={t:[t]};draw();
   await ask(`<div class="check"><div>${cardSvg(c,true)}</div><div><h2>Premio sfortuna</h2><p class="show">La più sfortunata è la cartella ${c}: solo ${m} numeri coperti su 12${z.length>1?' (estratta a sorte fra '+z.length+' a pari sfortuna)':''}. 15 punti di consolazione a ${esc(S.teams[t].n)}!</p><button class="go" data-v="1">Chi ha vinto?</button></div></div>`)}
  S.over=true;draw();play('win');const r=[...S.teams].sort((a,b)=>b.p-a.p),w=r.filter(t=>t.p===r[0].p);
  await ask(`<h2>${w.length>1?'Vittoria a pari merito!':'La squadra vincitrice è'}</h2><div class="huge song">${w.map(t=>esc(t.n)).join(' e ')}</div><ol class="podio">${r.map(t=>{const q=1+r.filter(x=>x.p>t.p).length;return`<li class="${q===1?'top':''}"><span>${q}°</span><span>${esc(t.n)}</span><span>${t.p} punti</span></li>`}).join('')}</ol><p>${w.length>1?'Spareggio, se volete: un rappresentante per squadra, carta forbice sasso. ':''}Volete giocare ancora? Premete \u201cNuova partita\u201d.</p><div class="row"><button class="go" data-v="1">Applausi</button></div>`)}
@@ -299,7 +310,7 @@ function pdf(deck){const N=S.teams.length*PER,pages=[],K=.5523,f=x=>x.toFixed(2)
   for(let j=0;j<4&&i+j<N;j++){const c=base(deck)+i+j+1,x=j%2?446:149,y=j<2?615:204,R=134;
    s+=`${col} RG 3 w ${circ(x,y,R,'S')}0.8 G 1 w\n`;for(let h=0;h<12;h++){const[a,b]=pos(h,R,15),[p,q]=pos(h,48,15);s+=`${f(x+p)} ${f(y-q)} m ${f(x+a)} ${f(y-b)} l S\n`}
    s+='0.1 g\n';card(c).forEach((n,h)=>{const[a,b]=pos(h,101);s+=num(n,x+a,y-b,25)});
-   s+=`${col} rg ${circ(x,y,46,'f')}1 g ${num(c,x,y,38)}0.1 g BT /F1 14 Tf ${f(x-R)} ${f(y+R+24)} Td (${lat(S.teams[Math.floor((i+j)/PER)].n)}) Tj ET BT /F1 10 Tf ${f(x-R)} ${f(y+R+10)} Td (Mazzo ${deck}, cartella ${c}) Tj ET\n`}
+   s+=`${col} rg ${circ(x,y,46,'f')}1 g ${num(c,x,y,38)}0.1 g BT /F1 14 Tf ${f(x-R)} ${f(y+R+24)} Td (${lat(S.teams[Math.floor((i+j)/PER)].n)}) Tj ET BT /F1 10 Tf ${f(x-R)} ${f(y+R+10)} Td (Mazzo ${deck}, cartella ${c}, versione 2) Tj ET\n`}
   pages.push(s)}
  const o=['<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>4+i*2+' 0 R').join(' ')}]>>`,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'];
  pages.forEach((s,i)=>o.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R>>>>/Contents ${5+i*2} 0 R>>`,`<</Length ${s.length}>>stream\n${s}\nendstream`));
@@ -316,15 +327,15 @@ async function setup(){const started=S.drawn.length>0;let show=1;
   $('sw').onclick=()=>{show=3-show;$('sw').textContent=`Mostra mazzo ${3-show}`;cs()};
   const get=k=>async()=>{if(!downloads){$('pm').textContent='Qui il download non è disponibile: apri la pagina su claude.ai con il tuo account, oppure fotografa le cartelle qui sotto.';return}try{await downloads.save({filename:`cartelle-mazzo-${k}.pdf`,data:pdf(k)});$('pm').textContent=`Mazzo ${k} pronto da stampare.`}catch(e){$('pm').textContent='Download non completato. Riprova, oppure fotografa le cartelle qui sotto.'}};
   $('p1').onclick=get(1);$('p2').onclick=get(2)})}
-const RSORP=[['Doppio rintocco','escono subito altri due numeri.'],['Ora solare','un numero già uscito torna nel sacchetto: chi l\u2019aveva coperto toglie il segnalino.'],['Comandano i piccoli','il più piccolo della sala sceglie il prossimo numero.'],['Numero misterioso','il prossimo numero va calcolato.'],['Tempo doppio','la prossima figura vale il doppio.'],['Ladro di minuti','l\u2019ultima squadra ruba fino a 5 punti alla prima.'],['Numero fortunato','3 punti a ogni cartella che ha il numero appena uscito.']];
+const RSORP=[['Doppio rintocco','escono subito altri due numeri.'],['Ora solare','un numero già uscito, tirato a sorte, torna nel sacchetto: chi l\u2019aveva coperto toglie il segnalino.'],['Comandano i piccoli','il più piccolo di ogni squadra sceglie un numero, in ordine tirato a sorte.'],['Numero misterioso','il prossimo numero va calcolato.'],['Tempo doppio','la prossima figura vale il doppio.'],['Ladro di minuti','l\u2019ultima squadra ruba fino a 5 punti alla prima. A pari punti si tira a sorte.'],['Numero fortunato','3 punti a ogni cartella che ha il numero appena uscito.']];
 const rules=()=>ask(`<h2>Come si gioca</h2>
 <h3>Chi vince</h3><p class="show">Vince la <b>squadra con più punti</b> alla fine. La partita finisce quando una cartella ha coperto tutti e 12 i numeri e qualcuno urla \u201cMezzanotte!\u201d.</p><p>Fare Mezzanotte vale 50 punti ma non basta per vincere: contano anche le altre figure, le prove e le sorprese.</p>
 <h3>Prima di iniziare</h3><ol class="st"><li>Ogni squadra riceve le sue <b>${PER} cartelle</b>, una a testa. Se siete in meno, qualcuno ne tiene due.</li><li>Ognuno prende una dozzina di <b>segnalini</b>: fagioli, pasta, bottoni.</li><li>Una persona sta al PC e conduce.</li></ol>
 <h3>A ogni numero</h3><ol class="st"><li>Chi conduce preme <b>Estrai</b>. I numeri sono 120, dieci per ogni ora: la lancetta indica l\u2019ora, poi esce il numero.</li><li>Se è sulla tua cartella, <b>coprilo</b>. La cartella è un orologio con un numero per ogni ora.</li><li>Non hai sentito? Con <b>Ripeti</b> si riascolta l\u2019ultimo numero.</li><li>Se hai completato una figura, <b>urla il suo nome</b> e il numero della tua cartella.</li><li>Chi conduce tocca la figura, scrive il numero della cartella e la pagina controlla. Se è giusta, i punti vanno alla <b>squadra</b>.</li></ol>
 <h3>Le figure da completare</h3><p>Ogni figura si vince <b>una volta sola</b>: la prende chi la chiama per primo. Se due persone la chiamano sullo stesso numero, prendono i punti entrambe. Le figure valgono in qualsiasi posizione: per esempio Quarto d\u2019ora vale con 12, 1 e 2, ma anche con 5, 6 e 7.</p><div class="rules">${COMBO.map(k=>`<div>${mini(k.ex)}<span><b>${k.n.replace("!","")}, ${k.p} punti</b><br>${k.d}</span></div>`).join('')}</div>
 <h3>Il premio sfortuna</h3><p>Non si chiama e non si gioca: arriva da solo a fine partita. La pagina cerca la cartella con <b>meno numeri coperti</b> e regala <b>15 punti</b> alla sua squadra. Esempio: se la tua ha solo 5 numeri coperti e tutte le altre ne hanno di più, il premio è tuo.</p>
-<h3>Le prove</h3><p>Sono otto per partita: la prima dopo 5 numeri, poi una ogni 9 circa. Con \u201cFalla subito\u201d si anticipa.</p><ul><li><b>Tre karaoke, 10 punti:</b> due squadre estratte a sorte, una canzone di un minuto ciascuna. Decide l\u2019applauso.</li><li><b>Tre Just Dance, 10 punti:</b> un ballerino per squadra, decide l\u2019applauso.</li><li><b>Due quiz, 5 punti a risposta:</b> tre domande ciascuno. Calcio e musica per i ragazzi, Torino per tutti.</li></ul>
-<h3>Le sorprese</h3><p>Sono nascoste nei 12 numeri tratteggiati. Quando ne esce uno può capitare:</p><ul>${RSORP.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('')}</ul><p style="margin-top:10px">Quando esce il <b>27</b>, numero dell\u2019anno, ogni cartella che ce l\u2019ha prende 5 punti.</p>
+<h3>Le prove</h3><p>Sono otto per partita: la prima dopo 5 numeri, poi una ogni 9 circa. Con \u201cFalla subito\u201d si anticipa.</p><ul><li><b>Tre karaoke, 10 punti:</b> nei primi due si sfidano due squadre alla volta, così cantano tutte e quattro. Nel terzo cantano tutte. Una canzone di un minuto per squadra, decide l\u2019applauso.</li><li><b>Tre Just Dance, 10 punti:</b> un ballerino per squadra, decide l\u2019applauso.</li><li><b>Due quiz, 5 punti a risposta:</b> tre domande ciascuno. Calcio e musica per i ragazzi, Torino per tutti.</li></ul>
+<h3>Le sorprese</h3><p>Sono nascoste nei 12 numeri tratteggiati. Quando ne esce uno può capitare:</p><ul>${RSORP.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('')}</ul><p style="margin-top:10px">Quando esce il <b>27</b>, numero dell\u2019anno, ogni cartella che ce l\u2019ha prende 5 punti: ogni squadra ne ha una sola, quindi il regalo è uguale per tutti.</p><h3>Perché è alla pari</h3><p>Ogni squadra ha 7 cartelle con numeri tutti diversi fra loro, quindi le stesse probabilità. Numeri, sorprese e sfide sono tirati a sorte. Per karaoke e ballo una squadra non può applaudire se stessa.</p>
 <button class="go" data-v="1">Capito, giochiamo</button>`);
 /* ---- Mezzanotte ---- */
 let target=0,shown=-1,done=false,sparks=[],fwOn=false,auto=0;
