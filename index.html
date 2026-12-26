@@ -21,7 +21,7 @@ button:disabled{opacity:.55;cursor:default}
 .go{background:var(--sun);color:var(--ink);font-weight:900}
 #app{min-height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 24px;padding:10px 20px 16px}
 header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:10px}
-header h1{margin-right:auto}header button,header select{padding:8px 11px;font-size:15px}#bsim{background:none;border:2px dashed var(--pink)}
+header h1{margin-right:auto}header button,header select{padding:8px 11px;font-size:15px}
 #dial{width:min(calc(100vh - 92px),50vw);height:auto;aspect-ratio:1;align-self:center;display:block}
 #side{display:flex;flex-direction:column;gap:14px;justify-content:space-between}
 #top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
@@ -76,7 +76,7 @@ dialog p{margin:0 0 14px;max-width:66ch;font-weight:500}dialog p b{font-weight:9
 <header><h1>La tombola dell'orologio<small>Torino, Capodanno 2027</small></h1>
 <button id="bset" title="Squadre e cartelle">Squadre</button><button id="brul">Regole</button>
 <select id="tema" aria-label="Colori"><option value="toro">Granata</option><option value="citta">Blu e oro</option></select>
-<button id="bvoc" aria-pressed="true">Voce sì</button><button id="bnew">Nuova partita</button><button id="bmid">Mezzanotte</button><button id="bfull" class="go">Schermo intero</button><button id="bsim">Prova i quiz</button></header>
+<button id="bvoc" aria-pressed="true">Voce sì</button><button id="bnew">Nuova partita</button><button id="bmid">Mezzanotte</button><button id="bfull" class="go">Schermo intero</button></header>
 <svg id="dial" viewBox="-500 -500 1000 1000" role="img" aria-label="Tabellone a orologio con i numeri da 1 a 120"></svg>
 <div id="side"><div id="top"><div><p id="say" aria-live="polite"></p><p id="last"></p><p id="nxt"></p></div><div id="act"><button id="draw" class="go">Estrai</button><button id="rip" title="Ripeti l'ultimo numero uscito (tasto R)">Ripeti</button></div></div>
 <div id="combos"></div><div><p id="goal">Vince la squadra con più punti quando qualcuno fa Mezzanotte</p><ol id="teams"></ol></div></div>
@@ -170,29 +170,29 @@ const QUIZ={calcio:[
 ['Chi è stato il capocannoniere dei Mondiali 2026, con 10 gol?','Kylian Mbappé','Lionel Messi','Erling Haaland','Harry Kane'],
 ['Chi ha vinto il Pallone d\u2019Oro maschile 2026?','Harry Kane','Kylian Mbappé','Lamine Yamal','Ousmane Dembélé'],
 ['Chi ha vinto lo scudetto 2025-2026?','Inter','Napoli','Milan','Juventus'],
-['Chi allenava l\u2019Inter dello scudetto 2026?','Cristian Chivu','Simone Inzaghi','Antonio Conte','Massimiliano Allegri'],
+['Contando anche il 2026, a quanti Mondiali di fila non si è qualificata l\u2019Italia?','Tre','Uno','Due','Quattro'],
 ['Chi ha perso ai rigori la finale di Champions League 2026 contro il PSG?','Arsenal','Bayern Monaco','Barcellona','Inter'],
-['In quale città si è giocata la finale di Champions League 2026?','Budapest','Monaco di Baviera','Londra','Madrid'],
+['Quale piccola isola ha giocato il suo primo Mondiale nel 2026?','Curaçao','Malta','Giamaica','Islanda'],
 ['In quale squadra di club giocava Harry Kane quando ha vinto il Pallone d\u2019Oro?','Bayern Monaco','Tottenham','Real Madrid','Manchester City']],
 musica:[
 ['Chi è l\u2019artista più ascoltato in Italia su Spotify nel 2026?','Geolier','Sfera Ebbasta','Shiva','Kid Yugi'],
 ['Qual è la canzone più ascoltata in Italia su Spotify nel 2026?','Ossessione, Samurai Jay','Canzone d\u2019amore, Geolier','Davverodavvero, Artie 5ive','DtMF, Bad Bunny'],
-['Chi è l\u2019artista più ascoltato al mondo su Spotify nel 2026?','Bad Bunny','Taylor Swift','Drake','The Weeknd'],
-['Chi ha vinto Sanremo 2026?','Sal Da Vinci','Sayf','Arisa','Fedez e Marco Masini'],
+['Qual è il vero nome di Geolier?','Emanuele Palumbo','Gionata Boschetti','Fabio Rizzo','Cosimo Fini'],
+['Di quale città è la rapper ANNA?','La Spezia','Milano','Napoli','Torino'],
 ['Quale Paese ha vinto l\u2019Eurovision 2026?','Bulgaria','Italia','Romania','Australia'],
 ['Di chi è l\u2019album \u201cAnche gli eroi muoiono\u201d?','Kid Yugi','Marracash','Tony Boy','Guè'],
 ['Chi canta con Geolier e Sfera Ebbasta in \u201c2 giorni di fila\u201d?','ANNA','Elodie','Emma','Annalisa'],
-['Chi canta \u201cThe Fate of Ophelia\u201d?','Taylor Swift','Ariana Grande','Olivia Rodrigo','Billie Eilish'],
+['Con quale canzone i Måneskin hanno vinto l\u2019Eurovision?','Zitti e buoni','Beggin\u2019','I Wanna Be Your Slave','Torna a casa'],
 ['Quale artista italiano è il più ascoltato all\u2019estero su Spotify nel 2026?','Måneskin','Laura Pausini','Gabry Ponte','Andrea Bocelli']],
 torino:[
 ['Quanto è alta, circa, la Mole Antonelliana?','167 metri','95 metri','120 metri','210 metri'],
-['Quale museo si trova dentro la Mole?','Museo del Cinema','Museo Egizio','Museo dell\u2019Automobile','Museo del Risorgimento'],
+['Secondo la leggenda, che cosa succede a uno studente che sale sulla Mole prima della laurea?','Non si laurea più','Prende 30 e lode','Diventa professore','Si innamora'],
 ['Quale di questi fiumi NON passa da Torino?','Tanaro','Po','Dora Riparia','Stura di Lanzo'],
 ['In che anno Torino ha ospitato le Olimpiadi invernali?','2006','1998','2002','2010'],
 ['Che cosa c\u2019è nel bicerin?','Caffè, cioccolato e crema di latte','Tè, limone e menta','Caffè, panna e pistacchio','Vino caldo e cannella'],
 ['Che cos\u2019è un \u201ctoret\u201d?','Una fontanella verde','Un cioccolatino','Un tram storico','Un ponte sul Po'],
-['Quale frutta secca rende speciale il gianduiotto?','La nocciola','La mandorla','La noce','Il pistacchio'],
-['In quale museo di Torino si trovano le mummie?','Museo Egizio','Palazzo Madama','GAM','Museo del Cinema'],
+['Che cos\u2019è un \u201crubatà\u201d?','Un grissino','Un formaggio','Un ladro di biciclette','Un ballo popolare'],
+['Com\u2019è una persona \u201cbogianen\u201d?','Una che non si muove','Una che parla troppo','Una che mangia sempre','Una che arriva in ritardo'],
 ['Da quale anno Torino fu la prima capitale del Regno d\u2019Italia?','1861','1848','1871','1900']]};
 const qleft={calcio:shuffle([...QUIZ.calcio]),musica:shuffle([...QUIZ.musica]),torino:shuffle([...QUIZ.torino])};
 
@@ -325,19 +325,6 @@ const rules=()=>ask(`<h2>Come si gioca</h2>
 <h3>Le prove</h3><p>Sono quattro per partita: la prima dopo 5 numeri, poi una ogni 10 circa. Con \u201cFalla subito\u201d si anticipa.</p><ul><li><b>Karaoke, 10 punti:</b> due squadre estratte a sorte, una canzone di un minuto ciascuna. Decide l\u2019applauso.</li><li><b>Just Dance, 10 punti:</b> un ballerino per squadra, decide l\u2019applauso.</li><li><b>Due quiz, 5 punti a risposta:</b> tre domande ciascuno. Calcio e musica per i ragazzi, Torino per tutti.</li></ul>
 <h3>Le sorprese</h3><p>Sono nascoste nei 12 numeri tratteggiati. Quando ne esce uno può capitare:</p><ul>${RSORP.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('')}</ul><p style="margin-top:10px">Quando esce il <b>27</b>, numero dell\u2019anno, ogni cartella che ce l\u2019ha prende 5 punti.</p>
 <button class="go" data-v="1">Capito, giochiamo</button>`);
-
-/* ==== TEMPORANEO: prova dei quiz, da togliere prima di Capodanno (con #bsim) ==== */
-let voti={};try{voti=JSON.parse(localStorage.getItem('orologio-voti'))||{}}catch(e){}
-async function sim(){for(;;){const no=Object.keys(voti).filter(q=>voti[q]==='no');
- const v=await ask(`<h2>Prova i quiz</h2><p>Qui provi tutto senza toccare la partita né i punti. Per ogni domanda dimmi se tenerla o cambiarla.</p><div class="row">${['calcio','musica','torino'].map(k=>`<button class="go" data-v="${k}">Quiz ${k==='torino'?'Torino':k}, ${QUIZ[k].length} domande</button>`).join('')}</div><div class="row"><button data-v="karaoke">Prova karaoke</button><button data-v="dance">Prova Just Dance</button></div><h3>Da cambiare: ${no.length}</h3>${no.length?`<ul>${no.map(q=>`<li>${q}</li>`).join('')}</ul><p>Copia l\u2019elenco e incollalo nella chat con Claude.</p>`:'<p>Finora nessuna.</p>'}<div class="row">${no.length?'<button id="cpy">Copia l\u2019elenco</button>':''}<button data-v="">Chiudi</button></div>`,()=>{if($('cpy'))$('cpy').onclick=()=>navigator.clipboard.writeText('Domande da cambiare:\n- '+no.join('\n- ')).then(()=>{$('cpy').textContent='Copiato'}).catch(()=>{$('cpy').textContent='Copia a mano dall\u2019elenco'})});
- if(!v)return;
- if(v==='karaoke'||v==='dance'){const b=JSON.stringify(S.teams);await show(v);S.teams=JSON.parse(b);draw();say('Era solo una prova: i punti non sono cambiati.');continue}
- for(let i=0;i<QUIZ[v].length;i++){const[q,...a]=QUIZ[v][i],o=shuffle([...a]);
-  const g=await ask(`<h2>Quiz ${v==='torino'?'Torino':v}, ${i+1} di ${QUIZ[v].length}</h2><p class="show">${q}</p><ol class="opts" id="op">${o.map(x=>`<li>${x}</li>`).join('')}</ol><div class="row" id="qb"><button class="go" id="rv">Svela la risposta</button><button data-v="esci">Esci</button></div>`,()=>{$('rv').onclick=()=>{$('op').children[o.indexOf(a[0])].className='yes';play('ding');$('qb').innerHTML='<button class="go" data-v="si">Mi piace, tienila</button><button data-v="no">Da cambiare</button><button data-v="esci">Esci</button>'}});
-  if(g==='si'||g==='no'){voti[q]=g;try{localStorage.setItem('orologio-voti',JSON.stringify(voti))}catch(e){}}else break}}}
-$('bsim').onclick=()=>busy||sim();
-/* ==== fine parte temporanea ==== */
-
 /* ---- Mezzanotte ---- */
 let target=0,shown=-1,done=false,sparks=[],fwOn=false,auto=0;
 const nextYear=()=>new Date(new Date().getFullYear()+1,0,1).getTime();
