@@ -108,7 +108,7 @@ const mini=ex=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48"
 function card(c){let s=c*7919+2027;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};r();
  return starts(12).map(h=>h*10+1+Math.floor(r()*10))}
 const base=d=>d===2?100:0;
-const PER=5; // cartelle per squadra
+const PER=7; // cartelle per squadra
 const inPlay=()=>starts(S.teams.length*PER).map(i=>base(S.deck)+i+1);
 const owner=c=>(Math.floor((c-base(S.deck)-1)/PER)+S.shift)%S.teams.length;
 const hits=c=>card(c).map(n=>S.drawn.includes(n));
@@ -122,8 +122,8 @@ const TWIST=['doppio','fortuna','mistero','raddoppio','doppio','solare','ladro',
 // 12 sorprese nei numeri tratteggiati + 4 prove a scadenza fissa: dopo 5, 15, 25 e 35 numeri
 const PROVE=()=>{const q=shuffle(['calcio','musica','torino']).slice(0,2),b=shuffle(['karaoke','dance']);return[b[0],q[0],b[1],q[1]]};
 const fresh=()=>({drawn:[],special:shuffle(starts(120).map(i=>i+1)).slice(0,12),ev:shuffle([...TWIST]),prove:PROVE(),next:5,won:{},turn:0,shift:0,dbl:false,myst:false,over:false});
-let S={v6:true,teams:NAMES.slice(0,6).map(n=>({n,p:0})),deck:1,voice:true,tema:'toro',...fresh()};
-try{const o=JSON.parse(localStorage.getItem('orologio1'));if(o&&o.teams){S={...S,...o};if(!o.v6){S.teams=o.teams.slice(0,6).map(t=>({n:t.n,p:0}));Object.assign(S,fresh(),{deck:1})}}}catch(e){}
+let S={v4:true,teams:NAMES.slice(0,4).map(n=>({n,p:0})),deck:1,voice:true,tema:'toro',...fresh()};
+try{const o=JSON.parse(localStorage.getItem('orologio1'));if(o&&o.teams){S={...S,...o};if(!o.v4){S.teams=o.teams.slice(0,4).map(t=>({n:t.n,p:0}));Object.assign(S,fresh(),{deck:1})}}}catch(e){}
 S.teams.forEach((t,i)=>{if(t.n===OLD[i])t.n=NAMES[i]});
 S.ev=S.ev.filter(e=>TWIST.includes(e));if(S.drawn.length&&S.next<=5&&S.turn>5)S.next=S.turn+1;
 const save=()=>{try{localStorage.setItem('orologio1',JSON.stringify(S))}catch(e){}};
