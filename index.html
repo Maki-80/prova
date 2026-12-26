@@ -119,9 +119,9 @@ const cardSvg=(c,mark)=>`<svg viewBox="-105 -105 210 210" role="img" aria-label=
 const OLD=['I Cucù','Le Lancette','I Pendoli','Le Sveglie','I Ritardatari','Le Clessidre','I Minutini','I Nottambuli','Le Meridiane','I Campanari'];
 const NAMES=['Bagna Caudillos','Agnolotti Volanti','Mummie in Ciabatte','Gianduiotti Sudati','Piccioni Molesti','Cotechini Ribelli','Lenticchie Killer','Nonne Turbo','Zanzare del Po','Grissini Storti'];
 const TWIST=['doppio','fortuna','mistero','raddoppio','doppio','solare','ladro','piccoli','mistero','raddoppio','ladro','fortuna'];
-// 12 sorprese nei numeri tratteggiati + 4 prove a scadenza fissa: dopo 5, 15, 25 e 35 numeri
-const PROVE=()=>{const q=shuffle(['calcio','musica','torino']).slice(0,2),b=shuffle(['karaoke','dance']);return[b[0],q[0],b[1],q[1]]};
-const fresh=()=>({drawn:[],special:shuffle(starts(120).map(i=>i+1)).slice(0,12),ev:shuffle([...TWIST]),prove:PROVE(),next:5,won:{},turn:0,shift:0,dbl:false,myst:false,over:false});
+// 12 sorprese nei numeri tratteggiati + 8 prove (3 karaoke, 3 Just Dance, 2 quiz): dopo 5 numeri, poi ogni 9
+const PROVE=()=>{const q=shuffle(['calcio','musica','torino']).slice(0,2),b=shuffle(['karaoke','dance']);return[b[0],q[0],b[1],b[0],b[1],q[1],b[0],b[1]]};
+const fresh=()=>({drawn:[],special:shuffle(starts(120).map(i=>i+1)).slice(0,12),ev:shuffle([...TWIST]),prove:PROVE(),next:5,kq:[],won:{},turn:0,shift:0,dbl:false,myst:false,over:false});
 let S={v4:true,teams:NAMES.slice(0,4).map(n=>({n,p:0})),deck:1,voice:true,tema:'toro',...fresh()};
 try{const o=JSON.parse(localStorage.getItem('orologio1'));if(o&&o.teams){S={...S,...o};if(!o.v4){S.teams=o.teams.slice(0,4).map(t=>({n:t.n,p:0}));Object.assign(S,fresh(),{deck:1})}}}catch(e){}
 S.teams.forEach((t,i)=>{if(t.n===OLD[i])t.n=NAMES[i]});
@@ -159,7 +159,7 @@ async function song(T,k,b){const kar=k==='karaoke';let id=0;
   if(kar)$('mn').onclick=()=>{audio();clearInterval(id);const end=Date.now()+60000,f=()=>{const n=Math.max(0,Math.ceil((end-Date.now())/1000)),m=$('mn');if(m)m.textContent=n?`${n} secondi`:'Tempo! Ripeti';if(!n){clearInterval(id);if(ac)bell(ac.currentTime)}};f();id=setInterval(f,500)}});
  clearInterval(id)}
 async function show(k){if(k==='dance'){await box('Just Dance','Un ballerino per squadra, di qualsiasi età, davanti allo schermo. Si copia la coreografia del video: niente timidezza.','Quale canzone?');await song('Just Dance',k,'Fatto, si vota');return award(10,'Decide l\u2019applauso: chi ha vinto?')}
- const duo=shuffle(starts(S.teams.length)).slice(0,2),two=duo.map(i=>esc(S.teams[i].n));
+ let kq=(S.kq||[]).filter(i=>i<S.teams.length);if(kq.length<2)kq=shuffle(starts(S.teams.length));const duo=kq.splice(0,2);S.kq=kq;const two=duo.map(i=>esc(S.teams[i].n));
  await box('Karaoke',`Sfida fra <b>${two[0]}</b> e <b>${two[1]}</b>, estratte a sorte. Una squadra alla volta, ognuna con la sua canzone: un minuto a testa, tutta la squadra al microfono. Gli altri fanno il coro.`,`Tocca a ${two[0]}`);
  await song(`Cantano: ${two[0]}`,k,`Fatto, tocca a ${two[1]}`);await song(`Cantano: ${two[1]}`,k,'Fatto, si vota');
  await award(10,'Decide l\u2019applauso: chi ha cantato meglio?',duo)}
@@ -247,7 +247,7 @@ async function one(n){audio();S.turn++;n=n||left()[rnd(left().length)];if(!n)ret
  if(S.special.includes(n)&&S.ev.length){await wait(1900);await event(S.ev.shift(),n)}
  draw()}
 async function turn(){if(busy||$('dlg').open)return;audio();if(S.over)return newGame();lock(true);const n=S.ev.length;try{await one();if(S.prove.length&&S.turn>=S.next&&S.ev.length===n){await wait(1900);await prova()}}finally{lock(false)}}
-async function prova(){const k=S.prove.shift();S.next=S.turn+10;draw();play('event');if(k==='karaoke'||k==='dance')await show(k);else await quiz(k);draw()}
+async function prova(){const k=S.prove.shift();S.next=S.turn+9;draw();play('event');if(k==='karaoke'||k==='dance')await show(k);else await quiz(k);draw()}
 
 const box=(t,p,b='Avanti',x='')=>ask(`<h2>${t}</h2><p class="show">${p}</p>${x}<div class="row"><button class="go" data-v="1">${b}</button></div>`);
 async function anno(n){if(n!==27)return;const w=inPlay().filter(c=>card(c).includes(27));w.forEach(c=>S.teams[owner(c)].p+=5);draw();play('win');
@@ -323,7 +323,7 @@ const rules=()=>ask(`<h2>Come si gioca</h2>
 <h3>A ogni numero</h3><ol class="st"><li>Chi conduce preme <b>Estrai</b>. I numeri sono 120, dieci per ogni ora: la lancetta indica l\u2019ora, poi esce il numero.</li><li>Se è sulla tua cartella, <b>coprilo</b>. La cartella è un orologio con un numero per ogni ora.</li><li>Non hai sentito? Con <b>Ripeti</b> si riascolta l\u2019ultimo numero.</li><li>Se hai completato una figura, <b>urla il suo nome</b> e il numero della tua cartella.</li><li>Chi conduce tocca la figura, scrive il numero della cartella e la pagina controlla. Se è giusta, i punti vanno alla <b>squadra</b>.</li></ol>
 <h3>Le figure da completare</h3><p>Ogni figura si vince <b>una volta sola</b>: la prende chi la chiama per primo. Se due persone la chiamano sullo stesso numero, prendono i punti entrambe. Le figure valgono in qualsiasi posizione: per esempio Quarto d\u2019ora vale con 12, 1 e 2, ma anche con 5, 6 e 7.</p><div class="rules">${COMBO.map(k=>`<div>${mini(k.ex)}<span><b>${k.n.replace("!","")}, ${k.p} punti</b><br>${k.d}</span></div>`).join('')}</div>
 <h3>Il premio sfortuna</h3><p>Non si chiama e non si gioca: arriva da solo a fine partita. La pagina cerca la cartella con <b>meno numeri coperti</b> e regala <b>15 punti</b> alla sua squadra. Esempio: se la tua ha solo 5 numeri coperti e tutte le altre ne hanno di più, il premio è tuo.</p>
-<h3>Le prove</h3><p>Sono quattro per partita: la prima dopo 5 numeri, poi una ogni 10 circa. Con \u201cFalla subito\u201d si anticipa.</p><ul><li><b>Karaoke, 10 punti:</b> due squadre estratte a sorte, una canzone di un minuto ciascuna. Decide l\u2019applauso.</li><li><b>Just Dance, 10 punti:</b> un ballerino per squadra, decide l\u2019applauso.</li><li><b>Due quiz, 5 punti a risposta:</b> tre domande ciascuno. Calcio e musica per i ragazzi, Torino per tutti.</li></ul>
+<h3>Le prove</h3><p>Sono otto per partita: la prima dopo 5 numeri, poi una ogni 9 circa. Con \u201cFalla subito\u201d si anticipa.</p><ul><li><b>Tre karaoke, 10 punti:</b> due squadre estratte a sorte, una canzone di un minuto ciascuna. Decide l\u2019applauso.</li><li><b>Tre Just Dance, 10 punti:</b> un ballerino per squadra, decide l\u2019applauso.</li><li><b>Due quiz, 5 punti a risposta:</b> tre domande ciascuno. Calcio e musica per i ragazzi, Torino per tutti.</li></ul>
 <h3>Le sorprese</h3><p>Sono nascoste nei 12 numeri tratteggiati. Quando ne esce uno può capitare:</p><ul>${RSORP.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('')}</ul><p style="margin-top:10px">Quando esce il <b>27</b>, numero dell\u2019anno, ogni cartella che ce l\u2019ha prende 5 punti.</p>
 <button class="go" data-v="1">Capito, giochiamo</button>`);
 /* ---- Mezzanotte ---- */
