@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>La tombola dell'orologio</title>
-<meta name="claude:search" content="Gioco di Capodanno per gruppi, da proiettare: una tombola con 120 numeri disposti su un grande orologio bianco su fondo granata, o blu a scelta. Si estraggono i numeri, si verificano le cartelle rotonde, si assegnano punti alle squadre e capitano colpi di scena. Include cartelle in PDF, musica, brevi prove, quiz di calcio, musica e Torino e conto alla rovescia di mezzanotte. Simile a tombola, bingo, party game.">
+<meta name="claude:search" content="Gioco di Capodanno per gruppi, da proiettare: una tombola con 120 numeri disposti su un grande orologio bianco su fondo granata, o blu a scelta. Si estraggono i numeri, si verificano le cartelle rotonde, si assegnano punti alle squadre e capitano colpi di scena. Include cartelle in PDF, brevi prove, quiz di calcio, musica e Torino e conto alla rovescia di mezzanotte. Simile a tombola, bingo, party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito+Sans:wght@500;700;900&display=swap">
 <style>
@@ -11,7 +11,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--red);color:#fff;font:700 16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Titan One","Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
-#mus{width:112px}h1{font-size:clamp(22px,2.3vw,34px)}h1 small{display:block;font:900 .62em/1.3 "Nunito Sans",sans-serif;color:var(--sun)}h2{font-size:32px;margin-bottom:10px}
+h1{font-size:clamp(22px,2.3vw,34px)}h1 small{display:block;font:900 .62em/1.3 "Nunito Sans",sans-serif;color:var(--sun)}h2{font-size:32px;margin-bottom:10px}
 button,select,input{font:inherit;color:inherit;border-radius:12px;min-height:44px}
 button,select{cursor:pointer;border:0;background:var(--deep);padding:8px 14px}
 select option{background:#fff;color:var(--ink)}
@@ -72,7 +72,6 @@ dialog p{margin:0 0 14px;max-width:62ch}
 <div id="app">
 <header><h1>La tombola dell'orologio<small>Torino, Capodanno 2027</small></h1>
 <button id="bset" title="Squadre e cartelle">Squadre</button><button id="brul">Regole</button>
-<select id="mus" aria-label="Musica di sottofondo"><option value="">Musica spenta</option><option value="swing">Swing</option><option value="disco">Disco</option><option value="samba">Samba</option><option value="susp">Suspense</option></select>
 <select id="tema" aria-label="Colori"><option value="toro">Granata</option><option value="citta">Blu e oro</option></select>
 <button id="bvoc" aria-pressed="true">Voce sì</button><button id="bfull" title="Schermo intero">Schermo</button><button id="bmid">Mezzanotte</button></header>
 <svg id="dial" viewBox="-500 -500 1000 1000" role="img" aria-label="Tabellone a orologio con i numeri da 1 a 120"></svg>
@@ -119,23 +118,19 @@ const TWIST=['doppio','doppio','solare','giostra','piccoli','mistero','raddoppio
 // Ogni partita: 9 colpi di scena, 2 quiz per i ragazzi di 12-15 anni e 1 prova per tutti
 const events=()=>shuffle([...TWIST,'calcio','musica',['statue','schiena','melodia','torino'][rnd(4)]]);
 const fresh=()=>({drawn:[],special:shuffle(starts(120).map(i=>i+1)).slice(0,12),ev:events(),won:{},turn:0,shift:0,dbl:false,myst:false,over:false});
-let S={teams:NAMES.slice(0,8).map(n=>({n,p:0})),deck:1,voice:true,mus:'swing',tema:'toro',...fresh()};
+let S={teams:NAMES.slice(0,8).map(n=>({n,p:0})),deck:1,voice:true,tema:'toro',...fresh()};
 try{const o=JSON.parse(localStorage.getItem('orologio1'));if(o&&o.teams)S={...S,...o}}catch(e){}
 S.teams.forEach((t,i)=>{if(t.n===OLD[i])t.n=NAMES[i]});
 const save=()=>{try{localStorage.setItem('orologio1',JSON.stringify(S))}catch(e){}};
 let busy=false,chooser=null;
 
 /* ---- Audio, tutto generato nella pagina ---- */
-let ac,master,bus,noise;
+let ac,master;
 function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
- master=ac.createGain();master.gain.value=.8;const cp=ac.createDynamicsCompressor();master.connect(cp);cp.connect(ac.destination);
- bus=ac.createGain();bus.gain.value=.4;bus.connect(master);
- noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ master=ac.createGain();master.gain.value=.8;const cp=ac.createDynamicsCompressor();master.connect(cp);cp.connect(ac.destination)}
  if(ac.state==='suspended')ac.resume().catch(()=>{});return true}
 const hz=m=>440*2**((m-69)/12);
 function tone(m,t,d,v=.2,type='triangle',out=master){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=hz(m);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05);return o}
-function hiss(t,d,v,f,out=bus){const s=ac.createBufferSource(),g=ac.createGain(),q=ac.createBiquadFilter();s.buffer=noise;q.type='highpass';q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q);q.connect(g);g.connect(out);s.start(t);s.stop(t+d)}
-function kick(t,v=.8){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.3)}
 const bell=t=>[[45,.5,4],[57,.3,3],[60,.2,2.5],[64,.15,2],[69,.12,1.5]].forEach(([m,v,d])=>tone(m,t,d,v,'sine'));
 const fx={tick:()=>tone(96,ac.currentTime,.04,.12,'square'),
  ding(){[76,83].forEach((m,i)=>tone(m,ac.currentTime+i*.09,.7,.3))},
@@ -143,20 +138,10 @@ const fx={tick:()=>tone(96,ac.currentTime,.04,.12,'square'),
  win(){[60,64,67,72,67,72].forEach((m,i)=>{tone(m,ac.currentTime+i*.13,.5,.25,'sawtooth');tone(m+4,ac.currentTime+i*.13,.4,.1)})},
  no(){[55,54,53,48].forEach((m,i)=>tone(m,ac.currentTime+i*.22,.3,.2,'sawtooth'))}};
 const play=n=>{if(audio())fx[n]()};
-const STY={swing:{b:132,ch:[[48,52,55,57],[45,48,52,55],[50,53,57,60],[43,47,50,53]],sw:.33},disco:{b:120,ch:[[45,48,52,55],[41,45,48,52],[48,52,55,59],[43,47,50,53]],sw:0},samba:{b:104,ch:[[48,52,55,59],[50,53,57,60],[43,47,50,53],[48,52,55,57]],sw:0},susp:{b:84,ch:[[45,48,52,56],[45,48,53,57],[44,47,50,53],[45,48,52,57]],sw:0}};
-let stepN=0,nextT=0,style='',hold=false;
-function step(k,i,t){const s=STY[k],c=s.ch[(i>>4)%4],q=i%16,b=60/s.b/4,mel=[0,2,3,1,2,0,3,2];
- if(k==='swing'){if(q%4===0){tone([c[0],c[1],c[2],c[3]][q/4]-12,t,.35,.55,'triangle',bus);hiss(t,.06,.15,7000)}if(q%8===6)hiss(t,.05,.12,7000);if(q%8===4)hiss(t,.09,.22,2500);if([2,6,11].includes(q))c.forEach(m=>tone(m+12,t,.18,.13,'square',bus));if((i*7)%5<2&&q%2===0)tone(c[mel[(i>>1)%8]]+24,t,.22,.2,'triangle',bus)}
- if(k==='disco'){if(q%4===0)kick(t);if(q%4===2)hiss(t,.07,.22,8000);if(q%8===4)hiss(t,.14,.4,1800);if(q%2===0)tone(c[0]-12+(q%4===2?12:0),t,.16,.32,'sawtooth',bus);if([3,6,11,14].includes(q))c.forEach(m=>tone(m+12,t,.14,.09,'sawtooth',bus))}
- if(k==='samba'){hiss(t,.04,q%4===0?.2:.09,8000);if([0,6,8,14].includes(q))kick(t,.55);if([0,3,6,10,12].includes(q))tone(88,t,.05,.18,'square',bus);if([0,3,6,8,11,14].includes(q))c.forEach(m=>tone(m+12,t,.2,.12,'triangle',bus));if(q%8===0)tone(c[q?2:0]-12,t,.4,.5,'triangle',bus)}
- if(k==='susp'){if(q%4===0)tone(c[0]-12,t,.5,.5,'triangle',bus);if(q%2===0)tone(c[(q/2)%4]+24,t,.3,.14,'sine',bus);if(q%8===4)hiss(t,.03,.25,5000)}
- return b*(s.sw&&i%4<2?1+s.sw:s.sw?1-s.sw:1)}
-setInterval(()=>{if(!ac||ac.state!=='running'||hold||!style)return;const now=ac.currentTime;if(nextT<now-.2)nextT=now+.05;while(nextT<now+.25)nextT+=step(style,stepN++,nextT)},60);
-const duck=v=>{if(ac)bus.gain.setTargetAtTime(v,ac.currentTime,.1)};
 function tune(notes,bpm=120,v=.35){if(!audio())return 0;let t=ac.currentTime+.1;for(const[m,b]of notes){const d=b*60/bpm;if(m){tone(m,t,d*1.1,v);tone(m-12,t,d,v*.4,'sine')}t+=d}return(t-ac.currentTime)*1000}
 /* Voce naturale di Claude, dove c'è; mai quella robotica del browser */
 let tts=null;if(window.claude&&claude.use)claude.use('tts').then(t=>{tts=t;draw()}).catch(()=>{});
-function speak(x){if(!S.voice||!tts)return;duck(.12);tts.speak(x,{language:'it',rate:.95}).catch(e=>{if(e&&e.code==='not_granted'){tts=null;draw()}}).finally(()=>duck(.4))}
+function speak(x){if(!S.voice||!tts)return;tts.speak(x,{language:'it',rate:.95}).catch(e=>{if(e&&e.code==='not_granted'){tts=null;draw()}})}
 
 /* ---- Melodie di pubblico dominio e parole ---- */
 const L=(s,b=1)=>s.split(' ').map(x=>{const[m,d]=x.split(':');return[+m,d?+d:b]});
@@ -169,7 +154,6 @@ const TUNES=[['Fra Martino',L('60 62 64 60 60 62 64 60 64 65 67:2 64 65 67:2 67:
 ['Nella vecchia fattoria',L('67 67 67 62 64 64 62:2 71 71 69 69 67:3')],
 ['Per Elisa',L('76:.5 75:.5 76:.5 75:.5 76:.5 71:.5 74:.5 72:.5 69:1.5')],
 ['Marcia nuziale',L('60 65:.75 65:.25 65:2 60 67:.75 64:.25 65:2')]];
-const AULD=L('60 65:1.5 65:.5 65 69 67:1.5 65:.5 67 69 65:1.5 65:.5 69 72 74:3 74 72:1.5 69:.5 69 65 67:1.5 65:.5 67 69 65:1.5 62:.5 62 60 65:3');
 const WORDS=['Pinguino sui pattini','Babbo Natale nel camino','Gatto che vede un cetriolo','Portiere che para un rigore','Nonna che tira la sfoglia','Astronauta sulla Luna','Cameriere maldestro','Gelato che si scioglie','Dinosauro col raffreddore','Vigile nel traffico','Mamma che cerca le chiavi','Direttore d\u2019orchestra','Zombie in palestra','Papà che monta un mobile','Polpo che suona la batteria','Bagnino pauroso','Selfie sulla neve','Sirena dal parrucchiere','La Mole Antonelliana','Bere da un toret','Mummia del Museo Egizio che si sveglia','Mangiare un gianduiotto di nascosto','Canottiere sul Po','Prendere al volo il tram','Tifosi al derby della Mole','Bagna cauda e poi un bacio'];
 /* Prima risposta = quella giusta. Fatti del 2026 verificati a dicembre 2026. */
 const QUIZ={calcio:[
@@ -222,7 +206,7 @@ function draw(){for(let n=1;n<=120;n++){const g=$('n'+n),on=S.drawn.includes(n),
  $('late').className=S.won.late?'won':'';
  const top=Math.max(...S.teams.map(t=>t.p));
  $('teams').innerHTML=S.teams.map((t,i)=>`<li class="${top>0&&t.p===top?'lead':''}"><span>${esc(t.n)}</span><b>${t.p}</b><button data-t="${i}" data-d="-1" aria-label="Togli un punto a ${esc(t.n)}">−</button><button data-t="${i}" data-d="1" aria-label="Aggiungi un punto a ${esc(t.n)}">+</button></li>`).join('');
- $('bvoc').hidden=!tts;$('bvoc').textContent=S.voice?'Voce sì':'Voce no';document.documentElement.dataset.tema=S.tema;$('tema').value=S.tema;$('bvoc').setAttribute('aria-pressed',S.voice);$('mus').value=S.mus;
+ $('bvoc').hidden=!tts;$('bvoc').textContent=S.voice?'Voce sì':'Voce no';document.documentElement.dataset.tema=S.tema;$('tema').value=S.tema;$('bvoc').setAttribute('aria-pressed',S.voice);
  $('draw').textContent=S.over?'Nuova partita':S.drawn.length?'Estrai':'Inizia';save()}
 const say=x=>{$('say').textContent=x};
 function lock(v){busy=v;$('draw').disabled=v;if(!v)$('draw').focus({preventScroll:true})}
@@ -253,7 +237,7 @@ async function one(n){audio();S.turn++;n=n||left()[rnd(left().length)];if(!n)ret
  if(n===27){await wait(1000);await anno(n)}
  if(S.special.includes(n)&&S.ev.length){await wait(1300);await event(S.ev.shift(),n)}
  draw()}
-async function turn(){if(busy||$('dlg').open)return;audio();if(!style)style=S.mus;if(S.over)return newGame();lock(true);try{await one()}finally{lock(false)}}
+async function turn(){if(busy||$('dlg').open)return;audio();if(S.over)return newGame();lock(true);try{await one()}finally{lock(false)}}
 
 const box=(t,p,b='Avanti',x='')=>ask(`<h2>${t}</h2><p class="show">${p}</p>${x}<div class="row"><button class="go" data-v="1">${b}</button></div>`);
 async function anno(n){if(n!==27)return;const w=inPlay().filter(c=>card(c).includes(27));w.forEach(c=>S.teams[owner(c)].p+=5);draw();play('win');
@@ -279,19 +263,19 @@ async function quiz(k){const T='Quiz '+(k==='torino'?'Torino':k),chi=k==='torino
    $('qb').innerHTML=`<p>Tocca le squadre che hanno indovinato:</p><div class="pick" id="qt">${S.teams.map((t,j)=>`<button data-j="${j}" aria-pressed="false">${esc(t.n)}</button>`).join('')}</div><button class="go" data-v="1">${i<3?'Prossima domanda':'Fine del quiz'}</button>`;
    $('qt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;got.has(j)?got.delete(j):got.add(j);b.setAttribute('aria-pressed',got.has(j))}}});
   got.forEach(j=>S.teams[j].p+=5);if(got.size)play('win');draw()}}
-async function statue(){await box('Statue di mezzanotte','Un ballerino per squadra. Quando la musica si ferma, immobili! Chi si muove è fuori. L\u2019ultimo in piedi vince 10 punti.','Musica!');
- const was=style;style='disco';hold=false;duck(.8);let run=true;
- (async()=>{while(run){hold=false;const x=$('stt');if(x)x.textContent='Balla!';await wait(5000+rnd(7000));if(!run)break;hold=true;if($('stt'))$('stt').textContent='Fermi!';await wait(4000)}})();
+async function statue(){await box('Statue di mezzanotte','Un ballerino per squadra. Alzate la vostra musica: quando lo schermo dice \u201cFermi!\u201d e suona il gong, tutti immobili e chi ha il telefono la mette in pausa. Chi si muove è fuori. L\u2019ultimo in gara vince 10 punti.','Si balla!');
+ let run=true;
+ (async()=>{while(run){const x=$('stt');if(x)x.textContent='Balla!';await wait(5000+rnd(7000));if(!run)break;if($('stt')){$('stt').textContent='Fermi!';bell(ac.currentTime)}await wait(4000)}})();
  await ask('<h2>Statue di mezzanotte</h2><div class="huge" id="stt">Balla!</div><div class="row"><button class="go" data-v="1">Abbiamo un vincitore</button></div>');
- run=false;hold=false;style=was;duck(.4);await award(10)}
+ run=false;await award(10)}
 async function schiena(){await box('Spalle allo schermo','Uno per squadra si siede dando le spalle al proiettore. Tutti gli altri mimano quello che leggono, senza parlare. Chi indovina per primo vince 10 punti.','Tutti girati? Via!');
  if(!wordsLeft.length)wordsLeft=shuffle([...WORDS]);const w=wordsLeft.pop(),end=Date.now()+60000;
  const id=setInterval(()=>{const x=$('tm'),s=Math.max(0,Math.ceil((end-Date.now())/1000));if(x)x.textContent=s?`${s} secondi`:'Tempo scaduto!';if(s<=10&&s>0)play('tick');if(!s){play('no');clearInterval(id)}},1000);
  await ask(`<h2 id="tm">60 secondi</h2><div class="huge">${w}</div><div class="row"><button class="go" data-v="1">Fine</button></div>`);clearInterval(id);await award(10,'Chi ha indovinato?')}
-async function melodia(){await box('Il carillon rotto','Ascoltate la melodia. Chi la riconosce alza la mano: 10 punti a chi dice il titolo per primo.','Ascolta');
- if(!tunesLeft.length)tunesLeft=shuffle([...TUNES]);const[t,m]=tunesLeft.pop();hold=true;let until=0;const go=()=>{if(Date.now()>until)until=Date.now()+tune(m,120)};
+async function melodia(){await box('Il carillon rotto','Mettete in pausa la vostra musica e ascoltate la melodia. Chi la riconosce alza la mano: 10 punti a chi dice il titolo per primo.','Ascolta');
+ if(!tunesLeft.length)tunesLeft=shuffle([...TUNES]);const[t,m]=tunesLeft.pop();let until=0;const go=()=>{if(Date.now()>until)until=Date.now()+tune(m,120)};
  await ask('<h2>Il carillon rotto</h2><div class="huge" id="sol">Che cos\u2019è?</div><div class="row"><button id="again">Riascolta</button><button id="sv">Svela il titolo</button><button class="go" data-v="1">Assegna i punti</button></div>',()=>{go();$('again').onclick=go;$('sv').onclick=()=>{$('sol').textContent=t}});
- hold=false;await award(10,'Chi l\u2019ha riconosciuta?')}
+ await award(10,'Chi l\u2019ha riconosciuta?')}
 
 /* ---- Controllo vincite ---- */
 async function claim(k){if(busy)return;const w=S.won[k.id];
@@ -343,22 +327,21 @@ const rules=()=>ask(`<h2>Come si gioca</h2><p>I numeri sono 120, dieci per ogni 
 let target=0,shown=-1,done=false,sparks=[],fwOn=false,auto=0;
 const nextYear=()=>new Date(new Date().getFullYear()+1,0,1).getTime();
 let year=0;function openMid(t){year=new Date().getFullYear()+1;audio();if($('dlg').open)$('dlg').close();target=t;shown=-1;done=false;sparks=[];$('mid').classList.add('on');tickMid()}
-function closeMid(){$('mid').classList.remove('on');target=0;fwOn=false;hold=false}
+function closeMid(){$('mid').classList.remove('on');target=0;fwOn=false}
 function tickMid(){if(!target)return;const s=Math.ceil((target-Date.now())/1000);if(s===shown)return;shown=s;
- if(s>0){const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');$('cd').textContent=s<=60?s:h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`;$('cd').style.fontSize=h?'clamp(64px,17vw,300px)':'';$('cdt').textContent=s<=10?'Tutti insieme!':'Mancano';if(s<=60&&ac){hold=true;play('tick')}}
- else if(!done){done=true;hold=true;$('cdt').textContent='Buon anno!';$('cd').style.fontSize='';$('cd').textContent=year;
-  fwOn=true;requestAnimationFrame(fire);if(audio()){for(let i=0;i<12;i++)bell(ac.currentTime+i*1.3);setTimeout(()=>{if(target)tune([...AULD,...AULD],100,.4)},16500)}}}
+ if(s>0){const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');$('cd').textContent=s<=60?s:h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`;$('cd').style.fontSize=h?'clamp(64px,17vw,300px)':'';$('cdt').textContent=s<=10?'Tutti insieme!':'Mancano';if(s<=60&&ac)play('tick')}
+ else if(!done){done=true;$('cdt').textContent='Buon anno!';$('cd').style.fontSize='';$('cd').textContent=year;
+  fwOn=true;requestAnimationFrame(fire);if(audio()){for(let i=0;i<12;i++)bell(ac.currentTime+i*1.3)}}}
 setInterval(()=>{if(target)tickMid();else{const y=nextYear();if(y-Date.now()<120000&&auto!==y){auto=y;openMid(y)}}},100);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function fire(){const c=$('fw'),g=c.getContext('2d');if(c.width!==c.clientWidth){c.width=c.clientWidth;c.height=c.clientHeight}g.clearRect(0,0,c.width,c.height);if(!fwOn||calm)return;
  if(Math.random()<.05&&sparks.length<700){const x=Math.random()*c.width,y=Math.random()*c.height*.6,k=['#ffd338','#fff','#ffc9cf'][rnd(3)];for(let i=0;i<60;i++){const a=i/60*6.283,v=2+Math.random()*4;sparks.push({x,y,u:Math.cos(a)*v,v:Math.sin(a)*v,l:70,k})}}
  sparks=sparks.filter(p=>p.l-->0);for(const p of sparks){p.x+=p.u;p.y+=p.v;p.v+=.05;p.u*=.985;g.globalAlpha=p.l/70;g.fillStyle=p.k;g.fillRect(p.x,p.y,5,5)}g.globalAlpha=1;requestAnimationFrame(fire)}
-async function mid(){const v=await ask('<h2>Mezzanotte</h2><p class="show">Il conto alla rovescia parte da solo due minuti prima, se la pagina è aperta. Segue l\u2019ora di questo computer.</p><div class="row"><button class="go" data-v="1">Mostra il conto alla rovescia</button><button data-v="2">Prova il finale</button><button data-v="">Chiudi</button></div>');if(v==='1')openMid(nextYear());if(v==='2')openMid(Date.now()+10500)}
+async function mid(){const v=await ask('<h2>Mezzanotte</h2><p class="show">Il conto alla rovescia parte da solo due minuti prima, se la pagina è aperta. Segue l\u2019ora di questo computer. A quel punto mettete in pausa la vostra musica: ai rintocchi pensa la pagina.</p><div class="row"><button class="go" data-v="1">Mostra il conto alla rovescia</button><button data-v="2">Prova il finale</button><button data-v="">Chiudi</button></div>');if(v==='1')openMid(nextYear());if(v==='2')openMid(Date.now()+10500)}
 
 /* ---- Comandi ---- */
 buildDial();draw();if(S.drawn.length)$('now').textContent=S.drawn.at(-1);say(S.drawn.length?'Partita ripresa da dove eravate.':'Cartelle in mano? Si comincia.');
 $('draw').onclick=turn;$('brul').onclick=()=>busy||rules();$('bset').onclick=()=>busy||setup();$('bmid').onclick=()=>busy||mid();$('mclose').onclick=closeMid;
-$('mus').onchange=e=>{S.mus=style=e.target.value;audio();save()};
 $('bvoc').onclick=()=>{S.voice=!S.voice;if(!S.voice&&tts)tts.stop().catch(()=>{});draw()};
 $('tema').onchange=e=>{S.tema=e.target.value;draw()};
 $('bfull').onclick=()=>{if(tts&&S.voice)return say('Con la voce accesa premi F11 per lo schermo intero.');try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>say('Schermo intero non disponibile qui: usa F11.'))}catch(e){say('Schermo intero non disponibile qui: usa F11.')}};
